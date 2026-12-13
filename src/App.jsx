@@ -28,6 +28,19 @@ function NavBar(){
   )
 }
 
+function Footer(){
+  return (
+    <footer className="site-footer">
+      <p>FRONT ROW</p>
+      <nav className="footer-bar">
+        <a href="#">ABOUT</a>
+        <a href="#">PRIVACY</a>
+        <a href="#">HELP</a>
+      </nav>
+    </footer>
+  )
+}
+
 function Card({name, major, year, sharedArtist, isSaved, onToggle}) {
 
   return (
@@ -51,6 +64,10 @@ function Card({name, major, year, sharedArtist, isSaved, onToggle}) {
 function App() {
   const [savedIDs, setSavedIDs] = useState([]);
 
+  useEffect(() => {
+    console.log("savedIDS updated:", savedIDs);
+  }, [savedIDs]);
+
   /*define useeffect*/
   function toggleSave(id){
     // check if the ID is already saved
@@ -68,7 +85,7 @@ function App() {
       <NavBar />
 
 
-      
+
       
       {students.map((student) => (
         <Card
