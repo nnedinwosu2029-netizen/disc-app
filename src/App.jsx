@@ -28,7 +28,7 @@ function NavBar(){
   )
 }
 
-function Card({name, major, year, sharedArtist}) {
+function Card({name, major, year, sharedArtist, isSaved, onToggle}) {
 
   return (
     <article className="card">
@@ -58,7 +58,6 @@ function App() {
         } else {
           // if the ID is not already saved, add it to the savedIDs array
           setSavedIDs([...savedIDs, id]);
-
         }   
       }
 
