@@ -63,10 +63,15 @@ function Card({name, major, year, sharedArtist, isSaved, onToggle}) {
 
 function App() {
   const [savedIDs, setSavedIDs] = useState([]);
+  const [sortBy, setSortBy] = useState("Recommended");
 
   useEffect(() => {
     console.log("savedIDS updated:", savedIDs);
   }, [savedIDs]);
+
+  useEffect(() => {
+    console.log("now filter by:", sortBy);
+  }, [sortBy]);
 
   /*define useeffect*/
   function toggleSave(id){
@@ -84,20 +89,47 @@ function App() {
     <>
       <NavBar />
 
+      <div className="layout">
+        <aside className="filter-box" aria-label="Filters">
+        <h2 className="filter-box-title">FILTERS</h2>
+        <label for="search">Search</label>
+        <input id="search" type="search"></input>
+        <label for="sort">Sort</label>
+        <select id="sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+          <option value="Recommended">Recommended</option>
+          <option value="Major">Major</option>
+          <option value="Year">Year</option>
+          <option value="Age">Age</option>
+          <option value="School">School</option>
+          <option value="Top Artist">Top Artist</option>
+        </select>
+        </aside>
 
+        <main className="body"> 
+          <section className="rec-section" aria-labelledby="rec-heading">
+          <h2 id="rec-heading">{sortBy === "Recommended" ? "RECOMMENDED FOR YOU" : "RESULTS"}</h2>
 
-      
-      {students.map((student) => (
-        <Card
-        key={student.id}
-        name={student.name}
-        major={student.major}
-        year={student.year}
-        sharedArtist={student.sharedArtist}
-        isSaved={savedIDs.includes(student.id)}
-        onToggle={() => toggleSave(student.id)}
-        />
-      ))}
+            {sortBy !== "Recommended" && <p>Filtered by {sortBy}</p>}
+            
+            <div class="card-grid">
+              {students.map((student) => (
+                <Card
+                key={student.id}
+                name={student.name}
+                major={student.major}
+                year={student.year}
+                sharedArtist={student.sharedArtist}
+                isSaved={savedIDs.includes(student.id)}
+                onToggle={() => toggleSave(student.id)}
+                />
+              ))}
+
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <Footer />
       </>
   )
 }
