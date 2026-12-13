@@ -50,6 +50,8 @@ function Card({name, major, year, sharedArtist, isSaved, onToggle}) {
 
 function App() {
   const [savedIDs, setSavedIDs] = useState([]);
+
+  /*define useeffect*/
   function toggleSave(id){
     // check if the ID is already saved
         if (savedIDs.includes(id)){
@@ -62,8 +64,11 @@ function App() {
       }
 
   return (
-    <div>
+    <>
       <NavBar />
+
+
+      
       
       {students.map((student) => (
         <Card
@@ -76,7 +81,7 @@ function App() {
         onToggle={() => toggleSave(student.id)}
         />
       ))}
-      </div>
+      </>
   )
 }
 
