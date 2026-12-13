@@ -1,7 +1,4 @@
 import { useState, useEffect } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
 
@@ -46,8 +43,7 @@ function Card({name, major, year, sharedArtist, isSaved, onToggle}) {
   return (
     <article className="card">
       <div className="card-top">
-        <img className="avatar" src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" width="50" height="50" alt="Profile photo of student name">
-        </img>
+        <img className="avatar" src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png" width="50" height="50" alt="Profile photo of student name"/>
         <div className="card-info">
           <h3>{name}</h3>
           <p>{major} · {year}</p>
@@ -92,9 +88,9 @@ function App() {
       <div className="layout">
         <aside className="filter-box" aria-label="Filters">
         <h2 className="filter-box-title">FILTERS</h2>
-        <label for="search">Search</label>
+        <label htmlFor="search">Search</label>
         <input id="search" type="search"></input>
-        <label for="sort">Sort</label>
+        <label htmlFor="sort">Sort</label>
         <select id="sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
           <option value="Recommended">Recommended</option>
           <option value="Major">Major</option>
@@ -109,9 +105,11 @@ function App() {
           <section className="rec-section" aria-labelledby="rec-heading">
           <h2 id="rec-heading">{sortBy === "Recommended" ? "RECOMMENDED FOR YOU" : "RESULTS"}</h2>
 
-            {sortBy !== "Recommended" && <p>Filtered by {sortBy}</p>}
+            <p>
+              {sortBy === "Recommended" ? "Ranked by shared top artists" : `Filtered by ${sortBy.toLowerCase()}`}
+            </p>
             
-            <div class="card-grid">
+            <div className="card-grid">
               {students.map((student) => (
                 <Card
                 key={student.id}
