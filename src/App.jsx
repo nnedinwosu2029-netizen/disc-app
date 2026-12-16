@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import './App.css'
-import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
+import { Routes, Route, Link, useParams } from 'react-router-dom';
 
 //delete later
 /*
@@ -121,6 +121,7 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave}) {
             <div className="card-grid">
               {students.map((student) => (
                 <Card
+                key={student.id}
                 id={student.id}
                 firstName={student.firstName}
                 lastName={student.lastName}
@@ -236,7 +237,7 @@ function App() {
 
     </Routes>
 
-    /* Footer */
+    {/* Footer */}
     <Footer />
     
     </>
