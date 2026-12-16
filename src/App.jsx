@@ -156,6 +156,7 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave}) {
 
 function App() {
   // state variables
+  const [fallbackStudents, setFallbackStudents] = useState([fallbackStudents]); //hardcoded students to display if fetch fails
   const [students, setStudents] = useState([]); //start with an empty array so .map() dosen't crash while waiting for the fetch to finish
   const [savedIDs, setSavedIDs] = useState([]);
   const [sortBy, setSortBy] = useState("Recommended");
@@ -196,8 +197,7 @@ function App() {
       }
 
   // grabs users from the database and sets them to the students state variable
-  async function getAllUsers(){
-
+async function getAllUsers(){
   try {
     //pause until the server answers and sends back the data
     const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users");
@@ -213,6 +213,101 @@ function App() {
   } catch (error) {
     console.error("Failed to fetch users:", error); //runs if wi-fi fails or if we threw an error above
     return fallbackStudents; // displays hardcoded studnets if fetch fails
+  }
+}
+
+async function getUserById(id){
+  try {
+    const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users/:id", {
+      method: "GET"
+    }); 
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+    }
+    const user = await response.json();
+    return user;  
+  } catch (error) {
+    console.error(`Failed to fetch user ${id}:`, error); 
+    return fallbackStudents.find(student => student.id === parseInt(id));
+  }
+}
+
+async function createUser(userData){
+  try {
+      const formData = new FormData();
+      formData.append("firstName", userData.firstName);
+      formData.append("lastName", userData.lastName);
+      formData.append("email", userData.email);
+      formData.append("bio", userData.bio);
+      formData.append("major", userData.major);
+      formData.append("graduationYear", userData.graduationYear);
+      if (userData.image) { //checks if image file is provided
+        formData.append("image", userData.image);
+      }
+
+      const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users", {
+        method: "POST",
+        body: formData
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+      }
+
+      const newUser = await response.json();
+      return newUser;  
+
+  } catch(error){
+      console.error(`Failed to create user ${userData.id}:`, error); 
+      return setFallbackStudents([...fallbackStudents, userData]); //adds the new user to the students state variable even if the fetch fails
+  }
+}
+
+async function updateUser(id, userData){
+  try {
+      const formData = new FormData();
+      formData.append("firstName", userData.firstName);
+      formData.append("lastName", userData.lastName);
+      formData.append("email", userData.email);
+      formData.append("bio", userData.bio);
+      formData.append("major", userData.major);
+      formData.append("graduationYear", userData.graduationYear);
+      if (userData.image) { //checks if image file is provided
+        formData.append("image", userData.image);
+      }
+
+      const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users/:id", {
+        method: "PUT",
+        body: formData
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`); 
+      }
+
+      const updatedUser = await response.json();
+      return updatedUser;  
+
+  } catch(error){
+      console.error(`Failed to update user ${userData.id}:`, error); 
+      return setFallbackStudents((prevStudents) => prevStudents.map((student) => student.id === id ? userData : student)); //updates the user in the students state variable even if the fetch fails
+  }
+}
+
+
+async function deleteUser(id){
+  try {
+    const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users/:id", {
+      method: "DELETE"
+    }); 
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+    }
+    return true;  
+  } catch (error) {
+    console.error(`Failed to delete user ${id}:`, error); 
+    return setFallbackStudents(fallbackStudents.filter((student) => student.id !== id));
   }
 }
 
