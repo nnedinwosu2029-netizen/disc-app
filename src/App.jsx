@@ -25,7 +25,7 @@ const fallbackStudents = [
 
 //three
 function Landing(){
-  return <div>Landing</div>
+  return <h1>FRONT ROW</h1>
 }
 
 //one
@@ -156,7 +156,6 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave}) {
 
 function App() {
   // state variables
-  const [fallbackStudents, setFallbackStudents] = useState([fallbackStudents]); //hardcoded students to display if fetch fails
   const [students, setStudents] = useState([]); //start with an empty array so .map() dosen't crash while waiting for the fetch to finish
   const [savedIDs, setSavedIDs] = useState([]);
   const [sortBy, setSortBy] = useState("Recommended");
@@ -218,7 +217,7 @@ async function getAllUsers(){
 
 async function getUserById(id){
   try {
-    const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users/:id", {
+    const response = await fetch(`https://disc-assignment-5-users-api-iyct.onrender.com/api/users/${id}`, {
       method: "GET"
     }); 
 
@@ -229,7 +228,7 @@ async function getUserById(id){
     return user;  
   } catch (error) {
     console.error(`Failed to fetch user ${id}:`, error); 
-    return fallbackStudents.find(student => student.id === parseInt(id));
+    return students.find(student => student.id === parseInt(id)); //parseInt = converts string to number
   }
 }
 
@@ -260,7 +259,13 @@ async function createUser(userData){
 
   } catch(error){
       console.error(`Failed to create user ${userData.id}:`, error); 
-      return setFallbackStudents([...fallbackStudents, userData]); //adds the new user to the students state variable even if the fetch fails
+      const newUser = {
+        ...userData,
+        id: Date.now(), //temporary ID for the new user
+        profilePicture: userData.profilePicture || "https://randomuser.me/api/portraits/lego/1.jpg" //temporary profile picture for the new user
+      };    
+      setStudents([...students, newUser]); //adds the new user to the students state variable even if the fetch fails
+      return newUser;
   }
 }
 
@@ -277,7 +282,7 @@ async function updateUser(id, userData){
         formData.append("image", userData.image);
       }
 
-      const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users/:id", {
+      const response = await fetch(`https://disc-assignment-5-users-api-iyct.onrender.com/api/users/${id}`, {
         method: "PUT",
         body: formData
       });
@@ -291,14 +296,23 @@ async function updateUser(id, userData){
 
   } catch(error){
       console.error(`Failed to update user ${userData.id}:`, error); 
-      return setFallbackStudents((prevStudents) => prevStudents.map((student) => student.id === id ? userData : student)); //updates the user in the students state variable even if the fetch fails
-  }
+      const existing = students.find(student => student.id === parseInt(id));
+      const updatedUser = {
+        ...existing,
+        ...userData,
+        id: parseInt(id)
+      };
+
+
+      setStudents((prevStudents) => prevStudents.map((student) => student.id === id ? updatedUser : student)); //updates the user in the students state variable even if the fetch fails
+      return userData;
+    }
 }
 
 
 async function deleteUser(id){
   try {
-    const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users/:id", {
+    const response = await fetch(`https://disc-assignment-5-users-api-iyct.onrender.com/api/users/${id}`, {
       method: "DELETE"
     }); 
     if (!response.ok) {
@@ -307,7 +321,8 @@ async function deleteUser(id){
     return true;  
   } catch (error) {
     console.error(`Failed to delete user ${id}:`, error); 
-    return setFallbackStudents(fallbackStudents.filter((student) => student.id !== id));
+    setStudents(students.filter((student) => student.id !== id));
+    return true;
   }
 }
 
