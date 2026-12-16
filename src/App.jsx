@@ -3,16 +3,20 @@ import './App.css'
 import { Routes, Route, Link, useParams } from 'react-router-dom';
 
 //delete later
-/*
-const students = [
-  {id: 1, name: "Sam", major: "Computer Science", year: "Sophomore", sharedArtist: "Taylor Swift"},
-  {id: 2, name: "Jules", major: "Art History", year: "Senior", sharedArtist: "Beyoncé"},
-  {id: 3, name: "Alex", major: "Biology", year: "Junior", sharedArtist: "Ed Sheeran"},
-  {id: 4, name: "Taylor", major: "Psychology", year: "Freshman", sharedArtist: "Adele"},
-  {id: 5, name: "Jordan", major: "Business", year: "Senior", sharedArtist: "Drake"},
-  {id: 6, name: "Morgan", major: "Engineering", year: "Sophomore", sharedArtist: "Kendrick Lamar"}
+
+const fallbackStudents = [
+  {id: 1, firstName: "Sam", lastName: "Smith", major: "Computer Science", graduationYear: 2024, sharedArtist: "Taylor Swift", profilePicture: "https://randomuser.me/api/portraits/men/1.jpg"},
+  {id: 2, firstName: "Alex", lastName: "Johnson", major: "Biology", graduationYear: 2025, sharedArtist: "Ed Sheeran", profilePicture: "https://randomuser.me/api/portraits/women/2.jpg"},
+  {id: 3, firstName: "Taylor", lastName: "Williams", major: "Mathematics", graduationYear: 2023, sharedArtist: "Adele", profilePicture: "https://randomuser.me/api/portraits/men/3.jpg"},
+  {id: 4, firstName: "Jordan", lastName: "Brown", major: "Physics", graduationYear: 2026, sharedArtist: "Drake", profilePicture: "https://randomuser.me/api/portraits/women/4.jpg"},
+  {id: 5, firstName: "Morgan", lastName: "Davis", major: "Chemistry", graduationYear: 2024, sharedArtist: "Beyoncé", profilePicture: "https://randomuser.me/api/portraits/men/5.jpg"},
+  {id: 6, firstName: "Casey", lastName: "Miller", major: "Engineering", graduationYear: 2025, sharedArtist: "Bruno Mars", profilePicture: "https://randomuser.me/api/portraits/women/6.jpg"},
+  {id: 7, firstName: "Riley", lastName: "Wilson", major: "Economics", graduationYear: 2023, sharedArtist: "Kendrick Lamar", profilePicture: "https://randomuser.me/api/portraits/men/7.jpg"},
+  {id: 8, firstName: "Jamie", lastName: "Moore", major: "Political Science", graduationYear: 2026, sharedArtist: "Billie Eilish", profilePicture: "https://randomuser.me/api/portraits/women/8.jpg"},
+  {id: 9, firstName: "Drew", lastName: "Taylor", major: "History", graduationYear: 2024, sharedArtist: "Post Malone", profilePicture: "https://randomuser.me/api/portraits/men/9.jpg"},
+  {id: 10, firstName: "Avery", lastName: "Anderson", major: "Philosophy", graduationYear: 2025, sharedArtist: "Ariana Grande", profilePicture: "https://randomuser.me/api/portraits/women/10.jpg"}
 ];
-*/
+
 
 //all the cards should be buttons, when u click it goes to corrpeonsing profile view id
 
@@ -170,6 +174,7 @@ function App() {
   useEffect(() => {
     async function loadAllUsers(){
       const users = await getAllUsers(); //waits for promise to resolve
+      console.log("users from API:", users);
       setStudents(users); //saves the array of users to the students state variable
       setIsLoading(false); //hides loading screen
     }
@@ -192,12 +197,25 @@ function App() {
 
   // grabs users from the database and sets them to the students state variable
   async function getAllUsers(){
+
+  try {
     //pause until the server answers and sends back the data
     const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users");
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+    }
+
     //pause until the browser unpacks that data into a JS array of objects
     const users = await response.json();
     return users;  
+
+  } catch (error) {
+    console.error("Failed to fetch users:", error); //runs if wi-fi fails or if we threw an error above
+    return fallbackStudents; // displays hardcoded studnets if fetch fails
   }
+}
+
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -209,7 +227,7 @@ function App() {
      <NavBar />
      
 
-
+    <div className="page-content">
     {/* Routes */}
     <Routes>
       <Route path="/" element={<Landing />} />
@@ -236,12 +254,14 @@ function App() {
 
 
     </Routes>
+    </div>
 
     {/* Footer */}
     <Footer />
     
     </>
-  )
+  );
 }
 
-export default App
+
+export default App;
