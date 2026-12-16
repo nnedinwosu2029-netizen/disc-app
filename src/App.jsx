@@ -19,11 +19,17 @@ const students = [
 
 
 
-
+//three
 function Landing(){
   return <div>Landing</div>
 }
 
+//one
+function LoadingScreen(){
+  return <div>Loading...</div>
+}
+
+//two
 function ProfileView({savedIDs, students, toggleSave}){
   const { id } = useParams();
   return <p>Hello, {id}. </p>
@@ -35,9 +41,9 @@ function NavBar(){
     <header className="site-header">
       <h1 className="logo">FRONT ROW</h1>
       <nav className="nav-bar">
-        <Link to="/">BROWSE</Link>
+        <Link to="/browse">BROWSE</Link>
         <Link to="/saved">SAVED</Link>
-        <Link to="/contact">MY PROFILE</Link>
+        <Link to="/myprofile">MY PROFILE</Link>
       </nav>
     </header>
   )
@@ -65,7 +71,7 @@ function Card({id, firstName, lastName, major, graduationYear, profilePicture, s
           <img className="avatar" src={profilePicture} width="50" height="50" alt="Profile photo of student name"/>
           <div className="card-info">
             <h3>{firstName} {lastName}</h3>
-            <p>{major} · {year}</p>
+            <p>{major} · {graduationYear}</p>
           </div>
         </div>
       </Link>
@@ -115,7 +121,7 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave}) {
             <div className="card-grid">
               {students.map((student) => (
                 <Card
-                key={student.id}
+                id={student.id}
                 firstName={student.firstName}
                 lastName={student.lastName}
                 email={student.email}
@@ -192,30 +198,31 @@ function App() {
     return users;  
   }
 
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
   return (
     <>
-     /* Navigation */
+     {/* Navigation */}
      <NavBar />
-     <Landing />
-     <Browse />
-     <ProfileView />
-     <Footer />
+     
 
 
-    /* Routes */
+    {/* Routes */}
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/profileview/:id" element={
         <ProfileView 
           savedIDs={savedIDs}
-          togggleSave={toggleSave}
+          toggleSave={toggleSave}
             />
           } 
         />
       <Route path="/browse" element={
         <Browse 
           savedIDs={savedIDs}
-          studnets={students}
+          students={students}
           sortBy={sortBy}
           setSortBy={setSortBy}
           toggleSave={toggleSave} 
@@ -228,6 +235,9 @@ function App() {
 
 
     </Routes>
+
+    /* Footer */
+    <Footer />
     
     </>
   )
