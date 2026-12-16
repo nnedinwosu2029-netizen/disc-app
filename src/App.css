@@ -190,6 +190,12 @@ margin-top: 20px
 
 }
 
+.card-link{
+  text-decoration: none; /* Remove underline from links */
+  color: inherit; /* Inherit text color from parent/Keeps oiginal text colors */
+
+}
+
 .card-bottom{
   display: flex;
   justify-content: space-between;
