@@ -28,9 +28,14 @@ function Landing(){
   return <h1>FRONT ROW</h1>
 }
 
-//one
+
 function LoadingScreen(){
-  return <div>Loading...</div>
+  return (
+    <div className="loading-screen">
+      <div className="spinner"></div>
+      <h2>LOADING . . .</h2>
+    </div>
+  )
 }
 
 //two

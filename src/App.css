@@ -302,6 +302,41 @@ margin-top: 20px
 
 
 
+/*Loading Screen*/
+.loading-screen {
+  display: flex; /*Turns the container into a Flexbox layout so you can easily align its children*/
+  flex-direction: column; /*Stacks the children vertically*/
+  align-items: center; /*Centers the children horizontally*/
+  justify-content: center; /*Centers the children vertically*/
+  min-height: 100vh;
+}
+
+.loading-screen h2{
+  color: #4E2A84;
+  font-family: 'Inter', sans-serif;
+  padding-top: 20px;
+}
+
+.spinner {
+  width: 200px; 
+  height: 200px;
+  border-radius: 50%;
+  border: 10px solid #ddd;
+  border-top-color: #4E2A84; /*Colors only the top quarter of that circle's border*/
+}
+
+@keyframes spin{
+  0% {
+    transform: rotate(0deg) /*start at 0°*/
+  }
+  100% {
+    transform: rotate(360deg) /*end at 360°*/
+  }
+}
+
+.spinner {
+  animation: spin 1s linear infinite /*take 1 second to complete one full rotation; spin at a steady, constant speed; keep repeating the loop forever*/
+}
 
 
 
