@@ -306,10 +306,10 @@ margin-top: 20px
 
 /*Loading Screen*/
 .loading-screen {
-  display: flex; /*Turns the container into a Flexbox layout so you can easily align its children*/
-  flex-direction: column; /*Stacks the children vertically*/
-  align-items: center; /*Centers the children horizontally*/
-  justify-content: center; /*Centers the children vertically*/
+  display: flex; /*turns the container into a flexbox layout so you can easily align its children*/
+  flex-direction: column; /*stacks the children vertically*/
+  align-items: center; /*centers the children horizontally*/
+  justify-content: center; /*centers the children vertically*/
   min-height: 100vh;
 }
 
@@ -320,8 +320,8 @@ margin-top: 20px
 }
 
 .spinner {
-  width: 200px; 
-  height: 200px;
+  width: 150px; 
+  height: 150px;
   border-radius: 50%;
   border: 10px solid #ddd;
   border-top-color: #4E2A84; /*Colors only the top quarter of that circle's border*/
@@ -380,6 +380,120 @@ margin-top: 20px
   width: 100%;
   flex: 1;
 }
+
+
+/*profile view*/
+
+.profile-layout {
+  width: 100%;
+  padding: 2.5rem 3rem;
+}
+
+.profile-main-card {
+  width: 100%;
+  background-color: #FFFFFF;
+  color: #1E1530;
+  border: 3px solid #D9C8F0;
+  border-radius: 12px;
+  padding: 2.5rem;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.profile-avatar {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover; /*prevents profile photos from looking stretched or squished when placed into a square*/
+}
+
+.profile-title-info h2 {
+  margin: 0 0 0.4rem 0;
+  font-size: 1.75rem;
+}
+
+.profile-title-info p {
+  margin: 0.25rem 0;
+}
+
+.profile-heart {
+  margin-left: auto;
+}
+
+.top-artists {
+  margin-top: 1.75rem;
+}
+
+.top-artists h3 {
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.artist-pills {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.artist-pill {
+  background-color: #4E2A84;
+  color: #FFFFFF;
+  padding: 0.45rem 1.5rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+
+.profile-info-grid {
+  margin-top: 2rem;
+  display: grid; /*turns the container into a grid layout so you can organize its child elements into neat rows and columns*/
+  grid-template-columns: repeat(2, 1fr); /*splits the grid into 2 equal-width columns where each column takes up 1 fraction (50%) of the available space*/
+  gap: 1.25rem;
+}
+
+.info-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.field-box {
+  min-height: 45px; /*never shrinks shorter than 45px*/
+  padding: 0.75rem 1rem;
+  border: 2px solid #4E2A84;
+  border-radius: 10px;
+  background-color: #FFF8FB;
+  display: flex;
+  align-items: center;
+}
+
+.concerts-card {
+  margin-top: 2.5rem;
+  width: 100%;
+  background-color: #5A4B6B;
+  color: #FFFFFF;
+  border: 2px dashed #4E2A84;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center; /*centers the text horizontally inside its container*/
+}
+
+.concerts-card h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.concerts-card p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
 
 
 

@@ -4,6 +4,11 @@ import { Routes, Route, Link, useParams } from 'react-router-dom';
 
 //delete later
 
+//actually implemnt sort and filter!
+//more ui effects
+//desing logo
+//spotify + ticketmaster api
+
 const fallbackStudents = [
   {id: 1, firstName: "Sam", lastName: "Smith", major: "Computer Science", graduationYear: 2024, sharedArtist: "Taylor Swift", profilePicture: "https://randomuser.me/api/portraits/men/1.jpg"},
   {id: 2, firstName: "Alex", lastName: "Johnson", major: "Biology", graduationYear: 2025, sharedArtist: "Ed Sheeran", profilePicture: "https://randomuser.me/api/portraits/women/2.jpg"},
@@ -83,11 +88,22 @@ function Saved({students, savedIDs, toggleSave}){
   )
 }
 
-//two
+function InfoField ({label, value, fallback = "Not listed."}){
+  return (
+    <div className="info-field">
+      <span className="field-label">{label}</span>
+      <div className="field-box">{value|| fallback}</div>
+    </div>
+  ) 
+}
+
+//page
 function ProfileView({savedIDs, toggleSave, getUserById}){
   const { id } = useParams();
   const [student, setStudent] = useState(null);
   const [isLoading, setIsLoading] = useState(true); 
+
+  const isMatched = false; /*PLACEHOLDER UNTIL MUTIAL MATCHING IN HW 7*/
 
   useEffect(() => {
     async function loadUser(){
@@ -117,20 +133,62 @@ function ProfileView({savedIDs, toggleSave, getUserById}){
     )
   }
 
-
   return (
-    <div className="profile-view">
-      <p>Hello, {id}. </p>
-      <button 
-            type="button" 
-            className="heart-button" 
-            aria-label="Save student" 
+    <div className="profile-layout">
+      <div className="profile-main-card">
+        {/* Top Header */}
+        <div className="profile-header">
+          <img
+            className="profile-avatar"
+            src={student.profilePicture}
+            alt={`Profile photo of ${student.firstName} ${student.lastName}`}
+          />
+          <div className="profile-title-info">
+            <h2>{student.firstName} {student.lastName}</h2>
+            <p>{student.age || "--"} · {student.graduationYear} · {student.major}</p>
+            <p>{student.bio || "Short Bio..."}</p>
+          </div>
+          <button
+            type="button"
+            className="heart-button profile-heart" 
+            aria-label="Save student"
             aria-pressed={savedIDs.includes(student.id)}
             onClick={() => toggleSave(student.id)}
-            ></button>
+          ></button>
+        </div>
+
+        {/* Top Artists */}
+        <div className="top-artists">
+          <h3>TOP ARTISTS</h3>
+          <div className="artist-pills">
+            <span className="artist-pill">{student.sharedArtist || "Artist"}</span>
+            <span className="artist-pill">Artist</span>
+            <span className="artist-pill">Artist</span>
+          </div>
+        </div>
+
+        {/* Profile Info Grid */}
+        <div className="profile-info-grid">
+          <InfoField label="Email" value={isMatched ? student.email : "🔒 Unlocks when you both save each other."}/>
+          <InfoField label="School" value={student.school}/>
+          <InfoField label="Interests" value={student.interests}/>
+          <InfoField label="Instagram" value={isMatched ? student.instagram : "🔒 Unlocks when you both save each other."}/>
+          <InfoField label="Clubs" value={student.clubs}/>
+        </div>
+
+        {/* Concert Card */}
+          <div className="concerts-card">
+            <h3>CONCERTS YOU MATCH ON</h3>
+            <p>
+            {isMatched
+              ? `Upcoming show: ${student.sharedArtist} Tour`
+              : "🔒 Locked. Unlocks when you both save each other."}
+          </p>
+          </div>
+        </div>
     </div>
   
-  )
+  );
 }
 
 
@@ -310,7 +368,7 @@ function App() {
 async function getAllUsers(){
   try {
     //pause until the server answers and sends back the data
-    const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users");
+    const response = await fetch("https://disc-assignment-5-users-api-aq7m.onrender.com/api/users");
     
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
@@ -328,7 +386,7 @@ async function getAllUsers(){
 
 async function getUserById(id){
   try {
-    const response = await fetch(`https://disc-assignment-5-users-api-iyct.onrender.com/api/users/${id}`, {
+    const response = await fetch(`https://disc-assignment-5-users-api-aq7m.onrender.com/api/users/${id}`, {
       method: "GET"
     }); 
 
@@ -356,7 +414,7 @@ async function createUser(userData){
         formData.append("image", userData.image);
       }
 
-      const response = await fetch("https://disc-assignment-5-users-api-iyct.onrender.com/api/users", {
+      const response = await fetch("https://disc-assignment-5-users-api-aq7m.onrender.com/api/users", {
         method: "POST",
         body: formData
       });
@@ -393,7 +451,7 @@ async function updateUser(id, userData){
         formData.append("image", userData.image);
       }
 
-      const response = await fetch(`https://disc-assignment-5-users-api-iyct.onrender.com/api/users/${id}`, {
+      const response = await fetch(`https://disc-assignment-5-users-api-aq7m.onrender.com/api/users/${id}`, {
         method: "PUT",
         body: formData
       });
@@ -423,7 +481,7 @@ async function updateUser(id, userData){
 
 async function deleteUser(id){
   try {
-    const response = await fetch(`https://disc-assignment-5-users-api-iyct.onrender.com/api/users/${id}`, {
+    const response = await fetch(`https://disc-assignment-5-users-api-aq7m.onrender.com/api/users/${id}`, {
       method: "DELETE"
     }); 
     if (!response.ok) {
