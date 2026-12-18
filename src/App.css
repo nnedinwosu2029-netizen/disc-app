@@ -186,9 +186,10 @@ margin-top: 20px
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
 
+.card, .saved-card {
   padding: 1.00rem;
-
   background-color: #FFFFFF;
   color: #1E1530;
   border-radius: 10px;
@@ -205,13 +206,14 @@ margin-top: 20px
 .card-link{
   text-decoration: none; /* Remove underline from links */
   color: inherit; /* Inherit text color from parent/Keeps oiginal text colors */
-
+  flex: 1;
 }
 
 .card-bottom{
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1.0rem;
 
 
 }
@@ -311,7 +313,7 @@ margin-top: 20px
   min-height: 100vh;
 }
 
-.loading-screen h2{
+.loading-screen p{
   color: #4E2A84;
   font-family: 'Inter', sans-serif;
   padding-top: 20px;
@@ -338,6 +340,46 @@ margin-top: 20px
   animation: spin 1s linear infinite /*take 1 second to complete one full rotation; spin at a steady, constant speed; keep repeating the loop forever*/
 }
 
+
+/*Saved Cards*/
+
+.empty-saved {
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; 
+  min-height: 75vh;
+}
+
+.browseBtn{
+  display: inline-block; /*makes an element sit inline like text*/
+  text-decoration: none; /*remove the default link underline*/
+  background-color: #4E2A84;
+  color: #FFFFFF;
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.browseBtn:hover{
+  opacity: 0.9;
+}
+
+
+
+.saved-card-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.saved-card{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+}
 
 
 

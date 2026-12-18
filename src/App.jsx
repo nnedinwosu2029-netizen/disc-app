@@ -23,7 +23,7 @@ const fallbackStudents = [
 
 
 
-//three
+//page
 function Landing(){
   return <h1>FRONT ROW</h1>
 }
@@ -33,15 +33,104 @@ function LoadingScreen(){
   return (
     <div className="loading-screen">
       <div className="spinner"></div>
-      <h2>LOADING . . .</h2>
+      <p>LOADING . . .</p>
     </div>
   )
 }
 
+//page
+function Saved({students, savedIDs, toggleSave}){
+
+  const savedIDSet = new Set(savedIDs); //makes lookups instantaneous
+  const savedStudents = students.filter((student) => savedIDSet.has(student.id));
+  if (savedStudents.length === 0) { /*if there are no saved students...*/
+    return(
+      <div className="empty-saved">
+        <p>No saved students yet.</p>
+        <Link to="/browse" className="browseBtn">
+          BROWSE
+        </Link>
+      </div>
+    )
+
+  }
+  return (
+    <main className="body"> 
+      <section className="rec-section" aria-labelledby="saved-heading">
+        <h2 id="saved-heading">SAVED PROFILES</h2>
+          <div className="saved-card-grid">
+          {savedStudents.map((student) => (
+            <Card
+              key={student.id}
+              id={student.id}
+              variant="saved"
+              firstName={student.firstName}
+              lastName={student.lastName}
+              email={student.email}
+              bio={student.bio}
+              major={student.major}
+              graduationYear={student.graduationYear}
+              profilePicture={student.profilePicture}
+              sharedArtist={student.sharedArtist}
+              isSaved={true}
+              onToggle={() => toggleSave(student.id)}
+              />
+              ))}
+          </div>
+        </section>
+    </main>          
+
+  )
+}
+
 //two
-function ProfileView({savedIDs, students, toggleSave}){
+function ProfileView({savedIDs, toggleSave, getUserById}){
   const { id } = useParams();
-  return <p>Hello, {id}. </p>
+  const [student, setStudent] = useState(null);
+  const [isLoading, setIsLoading] = useState(true); 
+
+  useEffect(() => {
+    async function loadUser(){
+      const user = await getUserById(id); //waits for promise to resolve
+      console.log("user from API:", user);
+      setStudent(user); //saves the array of users to the students state variable
+      setIsLoading(false); //hides loading screen
+    }
+
+    loadUser();
+
+  }, [id]);
+
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  if (!student){
+    return(
+      <div className="empty-saved">
+        <p>Student not found.</p>
+        <Link to="/browse" className="browseBtn">
+          BROWSE
+        </Link>
+      </div>
+    )
+  }
+
+
+  return (
+    <div className="profile-view">
+      <p>Hello, {id}. </p>
+      <button 
+            type="button" 
+            className="heart-button" 
+            aria-label="Save student" 
+            aria-pressed={savedIDs.includes(student.id)}
+            onClick={() => toggleSave(student.id)}
+            ></button>
+    </div>
+  
+  )
 }
 
 
@@ -71,20 +160,35 @@ function Footer(){
   )
 }
 
-function Card({id, firstName, lastName, major, graduationYear, profilePicture, sharedArtist, isSaved, onToggle}) {
+function Card({id, firstName, lastName, major, graduationYear, profilePicture, sharedArtist, isSaved, onToggle, variant="browse"}) {
 
   return (
-    <article className="card">
-      <Link to={`/profileview/${id}`} className="card-link">
+    <article className={variant === "saved" ? "saved-card" : "card"}>
+      <Link to={`/profileView/${id}`} className="card-link">
         <div className="card-top">
-          <img className="avatar" src={profilePicture} width="50" height="50" alt="Profile photo of student name"/>
+          <img className="avatar" src={profilePicture} width="50" height="50" alt={`Profile photo of ${firstName} ${lastName}`}/>
           <div className="card-info">
             <h3>{firstName} {lastName}</h3>
             <p>{major} · {graduationYear}</p>
+            {variant === "saved" && <p>{sharedArtist}</p>}
           </div>
         </div>
       </Link>
         <div className="card-bottom">
+          {variant === "saved" ? (
+            <div className="saved-actions">
+              {/*<button type="button" className="contact-btn">CONTACT</button>
+              <button type="button" className="match-btn">CONCERT MATCH</button> */}
+              <button 
+                type="button" 
+                className="heart-button" 
+                aria-label="Save student" 
+                aria-pressed={isSaved} 
+                onClick={onToggle}
+              ></button>
+            </div>
+        ) : (
+          <>
           <p>{sharedArtist}</p>
           <button 
           type="button" 
@@ -92,11 +196,12 @@ function Card({id, firstName, lastName, major, graduationYear, profilePicture, s
           aria-label="Save student" 
           aria-pressed={isSaved} 
           onClick={onToggle}
-          >
-          </button>
+          ></button>
+          </>
+        )}
         </div>
     </article>
-  )
+  );
 }
 
 
@@ -132,6 +237,7 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave}) {
                 <Card
                 key={student.id}
                 id={student.id}
+                variant="browse"
                 firstName={student.firstName}
                 lastName={student.lastName}
                 email={student.email}
@@ -332,9 +438,9 @@ async function deleteUser(id){
 }
 
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
+if (isLoading) {
+  return <LoadingScreen />;
+}
 
   return (
     <>
@@ -346,10 +452,11 @@ async function deleteUser(id){
     {/* Routes */}
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/profileview/:id" element={
+      <Route path="/profileView/:id" element={
         <ProfileView 
           savedIDs={savedIDs}
           toggleSave={toggleSave}
+          getUserById={getUserById}
             />
           } 
         />
@@ -359,6 +466,15 @@ async function deleteUser(id){
           students={students}
           sortBy={sortBy}
           setSortBy={setSortBy}
+          toggleSave={toggleSave} 
+          />
+        } 
+      />
+
+      <Route path="/saved" element={
+        <Saved 
+          students={students}
+          savedIDs={savedIDs}
           toggleSave={toggleSave} 
           />
         } 
