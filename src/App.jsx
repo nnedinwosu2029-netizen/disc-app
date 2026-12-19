@@ -43,6 +43,35 @@ function LoadingScreen(){
   )
 }
 
+/*displays read-only text for view mode*/
+function InfoField({ label, value, fallback = "", span = 2 }) {
+  return (
+    <div className={`info-field span-${span}`}>
+      <span className="field-label">{label}</span>
+      <div className="field-box">{value || fallback}</div>
+    </div>
+  );
+}
+/*renders an editable input box for edit/crete mode*/
+/*span is a custom prop to control how many columns wide a field stretches inside the 6-column  grid*/
+function FormField({ label, value, onChange, type = "text", required = false, span = 2, min, max }) {
+  return (
+    <div className={`info-field span-${span}`}>
+      <label className="field-label">{label}</label>
+      <input
+        className="field-box"
+        type={type}
+        value={value}
+        min={min}
+        max={max}
+        onChange={(event) => onChange(event.target.value)}
+        required={required}
+      />
+    </div>
+  );
+}
+
+
 
 //page
 function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
@@ -54,6 +83,15 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
   const [major, setMajor] = useState("");
   const [graduationYear, setGraduationYear] = useState("");
   const [image, setImage] = useState(null);
+
+  const [age, setAge] = useState("");
+  const [school, setSchool] = useState("");
+  const [interests, setInterests] = useState("");
+  const [instagram, setInstagram] = useState("");
+  const [clubs, setClubs] = useState("");
+
+  const [spotifyConnected, setSpotifyConnected] = useState(false);
+  const isViewMode = myUser && !isEditing;
 
   /*for editing the info fields (for the form)*/
   async function handleSubmit(event){
@@ -78,231 +116,237 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
     if (myUser && isEditing){ /*updating exisitng profile (there's stuff) */
         const updated = await updateUser(myUser.id, userData);
         console.log("updated user information:", updated);
-        setMyUser(updated);
+        setMyUser({ ...updated, age, school, interests, instagram, clubs, spotifyConnected });
         setIsEditing(false);
 
     } else { /*creating new profile (blank slate)*/
         const created = await createUser(userData);
         console.log("created new user:", created);
-        setMyUser(created);
+        setMyUser({ ...created, age, school, interests, instagram, clubs, spotifyConnected });
     }
 
   }
 
+  /*extracted edit button click handler*/
+  function startEditing() {
+    setIsEditing(true); /*switches to ediitng mode*/
+    setFirstName(myUser.firstName || "");
+    setLastName(myUser.lastName || "");
+    setEmail(myUser.email || "");
+    setBio(myUser.bio || "");
+    setMajor(myUser.major || "");
+    setGraduationYear(myUser.graduationYear || "");
+    setAge(myUser.age || "");
+    setSchool(myUser.school || "");
+    setInterests(myUser.interests || "");
+    setInstagram(myUser.instagram || "");
+    setClubs(myUser.clubs || "");
+    setSpotifyConnected(Boolean(myUser.spotifyConnected));
+    setImage(null); /*no new photo has been selected yet -> we don't need to send the API a new photo since it hasnt been altered*/
+  }
 
+  /*extracted delete button click handler*/
+  async function handleDelete() {
+    try {
+      await deleteUser(myUser.id); /*deletes user*/
+      setMyUser(null); /*set user to null -> user no longer exists*/
+      setFirstName(""); /*clear fields -> clear data from API*/
+      setLastName("");
+      setEmail("");
+      setBio("");
+      setMajor("");
+      setGraduationYear("");
+      setAge("");
+      setSchool("");
+      setInterests("");
+      setInstagram("");
+      setClubs("");
+      setSpotifyConnected(false);
+      setImage(null);
+    } catch (error) {
+      console.error("Failed to delete user:", error);
+    }
+  }
 
-  /*VIEWING PROFILE*/
-  if (myUser && !isEditing){ /*if myUser exists (is not null) and we're in view mode...*/
-    return(
-    <div className="profile-layout">
-      <div className="profile-main-card">
-        {/* Top Header */}
-        <div className="profile-header">
-          {myUser?.profilePicture ? (
-            <img
-              className="profile-avatar"
-              src={myUser.profilePicture}
-              alt={`Profile photo of ${myUser.firstName} ${myUser.lastName}`}
+  /* 
+ * Determines which image URL to display in the profile avatar circle:
+ * 1. View Mode: Shows the user's currently saved profilePicture.
+ * 2. Edit/Create Mode (with a newly selected file): Generates a temporary local preview URL via URL.createObjectURL(image).
+ * 3. Edit/Create Mode (no new file selected): Falls back to the existing profilePicture (or undefined if creating a new user, showing the pink placeholder).
+ */
+  const previewUrl = isViewMode
+    ? myUser?.profilePicture
+    : image
+      ? URL.createObjectURL(image)
+      : myUser?.profilePicture;
+
+  /*checks Spotify status from 'myUser' in view mode*/
+  const isSpotifyActive = Boolean(myUser?.spotifyConnected)
+
+  return (
+    <form onSubmit={handleSubmit} className="edit-profile-layout">
+      {/* Left Column */}
+      <div className="edit-profile-left">
+        {previewUrl ? (
+          <img
+            className="large-avatar"
+            src={previewUrl}
+            alt="Profile avatar"
+          />
+        ) : (
+          <div className="avatar-placeholder large-avatar"></div>
+        )}
+
+        {/*only show UPLOAD PHOTO button when creating or editing */}
+        {!isViewMode && (
+          <>
+            <label htmlFor="photo-upload" className="upload-photo-btn">
+              UPLOAD PHOTO
+            </label>
+            <input
+              id="photo-upload"
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={(event) => setImage(event.target.files[0])}
             />
-          ) : (
-            <div className="avatar-placeholder"></div>
-          )}
-          <div className="profile-title-info">
-            <h2>{myUser.firstName} {myUser.lastName}</h2>
-            <p>{myUser.age || "--"} · {myUser.graduationYear} · {myUser.major}</p>
-            <p>{myUser.bio || "Short Bio..."}</p>
-          </div>
-        </div>
+          </>
+        )}
 
-        {/* Profile Info Grid */}
-        <div className="profile-info-grid">
-          <InfoField label="Email" value={myUser.email}/>
-          <InfoField label="School" value={myUser.school}/>
-          <InfoField label="Interests" value={myUser.interests}/>
-          <InfoField label="Instagram" value={myUser.instagram}/>
-          <InfoField label="Clubs" value={myUser.clubs}/>
-        </div>
-
-        {/* Buttons */}
-        <div className="buttons my-profile">
-        <button 
-          type="button" 
-          className="edit-profile-button" 
-          aria-label="Edit user" 
-          onClick={ () => {
-            setIsEditing(true), /*switches to editing mode*/
-            setFirstName(myUser.firstName),
-            setLastName(myUser.lastName),
-            setEmail(myUser.email),
-            setBio(myUser.bio),
-            setMajor(myUser.major),
-            setGraduationYear(myUser.graduationYear),
-            setImage(null) /*no new photo file has been selected yet*/
-            }
-          }
-        >
-          EDIT PROFILE
-        </button>
-
-        <button 
-          type="button" 
-          className="delete-profile-button" 
-          aria-label="Delete user" 
-          onClick={ async() => {
-            try {
-              await deleteUser(myUser.id); /*delete user*/
-              setMyUser(null); /*set myUser to null*/
-              setFirstName(""); /*clear fields*/
-              setLastName("");
-              setEmail("");
-              setBio("");
-              setMajor("");
-              setGraduationYear("");
-              setImage(null)
-            } catch(error) {
-                console.error("Failed to delete user:", error);
-            }
-          }}
-        >
-          DELETE PROFILE
-        </button>
-        </div>
-
-      </div>
-    </div>
-    )
-  }
-  /*EDITING MODE*/
-  if (!myUser || isEditing){ /*if myUser (profile) does not exist and we're in ediitng mode (update or create)....*/
-    return(
-    <div className="profile-layout">
-      <div className="profile-main-card">
-        {/* Top Header */}
-        <div className="profile-header">
-          {myUser?.profilePicture ? (
-            <img
-              className="profile-avatar"
-              src={myUser.profilePicture}
-              alt={`Profile photo of ${myUser.firstName} ${myUser.lastName}`}
+        {/*swap between read-only bio box (view) and editable textarea (edit/create) */}
+        {isViewMode ? (
+          <p className="view-bio-text">{myUser.bio || ""}</p>
+        ) : (
+          <div className="info-field">
+            <label className="field-label" htmlFor="bio-input">Short Bio*</label>
+            <textarea
+              id="bio-input"
+              className="field-box bio-textarea"
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+              required
             />
-          ) : (
-            <div className="avatar-placeholder"></div>
-          )}
-          <div className="profile-title-info">
-            <h2>{isEditing ? "EDIT PROFILE" : "CREATE PROFILE"}</h2>
-            <p>{myUser?.age || "--"} · {myUser.graduationYear} · {myUser.major}</p>
-            <p>{myUser.bio || "Short Bio..."}</p>
           </div>
+        )}
+      </div>
+
+      {/* Right Column */}
+      <div className="edit-profile-right">
+        {/* dynamic heading based on view, edit, or create */}
+        <h2>
+          {isViewMode
+            ? `${myUser.firstName} ${myUser.lastName}`
+            : isEditing
+              ? "EDIT YOUR PROFILE"
+              : "CREATE YOUR PROFILE"}
+        </h2>
+
+        {/*6-column staggered grid with `span={1}`, `span={2}`, and `span={4}`*/}
+        <div className="staggered-grid">
+          {isViewMode ? (
+            <>
+              <InfoField label="First Name" value={myUser.firstName} span={2} />
+              <InfoField label="Last Name" value={myUser.lastName} span={2} />
+              <InfoField label="Year" value={myUser.graduationYear} span={1} />
+              <InfoField label="Age" value={myUser.age} span={1} />
+
+              <InfoField label="Email" value={myUser.email} span={2} />
+              <InfoField label="Major(s)" value={myUser.major} span={2} />
+              <InfoField label="Interests" value={myUser.interests} span={2} />
+
+              <InfoField label="School" value={myUser.school} span={4} />
+              <InfoField label="Instagram" value={myUser.instagram} span={2} />
+
+              <InfoField label="Clubs/Organizations" value={myUser.clubs} span={4} />
+              {/* spotify status badge in view mode */}
+              <div className={`spotify-status span-2 ${isSpotifyActive ? "connected" : "disconnected"}`}>
+                {isSpotifyActive ? "SPOTIFY CONNECTED" : "SPOTIFY NOT CONNECTED"}
+              </div>
+            </>
+          ) : (
+            <>
+              <FormField label="First Name*" value={firstName} onChange={setFirstName} required span={2} />
+              <FormField label="Last Name*" value={lastName} onChange={setLastName} required span={2} />
+              <FormField label="Year*" type="number" value={graduationYear} onChange={setGraduationYear} required span={1} min={2025} max={2030} />
+              <FormField label="Age" type="number" value={age} onChange={setAge} span={1} min={16} max={99}/>
+
+              <FormField label="Email*" type="email" value={email} onChange={setEmail} required span={2} />
+              <FormField label="Major(s)*" value={major} onChange={setMajor} required span={2} />
+              <FormField label="Interests" value={interests} onChange={setInterests} span={2} />
+
+              <div className="info-field span-4">
+                <label className="field-label" htmlFor="school-select">School</label>
+                <select
+                  id="school-select"
+                  className="field-box"
+                  value={school}
+                  onChange={(event) => setSchool(event.target.value)}
+                >
+                  <option value=""></option>
+                  <option value="Bienen">Bienen</option>
+                  <option value="McCormick">McCormick</option>
+                  <option value="Medill">Medill</option>
+                  <option value="SESP">SESP</option>
+                  <option value="SOC">SOC</option>
+                  <option value="Weinberg">Weinberg</option>
+                </select>
+              </div>
+
+              <FormField label="Instagram" value={instagram} onChange={setInstagram} span={2} />
+
+              <FormField label="Clubs/Organizations" value={clubs} onChange={setClubs} span={4} />
+              {/*interactive connect/disconnect spotify toggle button in edit/create Mode */}
+              <button
+                type="button"
+                className={`spotify-btn span-2 ${spotifyConnected ? "connected" : ""}`}
+                onClick={() => setSpotifyConnected((prev) => !prev)}
+              >
+                {spotifyConnected ? "DISCONNECT SPOTIFY" : "CONNECT SPOTIFY"}
+              </button>
+            </>
+          )}
         </div>
 
-        {/* Profile Info Grid */}
-        <form onSubmit={handleSubmit}>
-            <div className="profile-info-grid">
-              <div className="info-field">
-                <label className="field-label">First Name</label>
-                {/* Displays `firstName` in a required styled box, and updates `firstName` with `event.target.value` whenever the user types */}
-                <input 
-                className="field-box" 
-                value={firstName} 
-                onChange={(event) => setFirstName(event.target.value)} 
-                required 
-                />
-              </div>
-
-              <div className="info-field">
-                <label className="field-label">Last Name</label>
-                <input 
-                className="field-box" 
-                value={lastName} 
-                onChange={(event) => setLastName(event.target.value)} 
-                required 
-                />
-              </div>
-
-              <div className="info-field">
-                <label className="field-label">Email</label>
-                <input 
-                className="field-box" 
-                type="email"
-                value={email} 
-                onChange={(event) => setEmail(event.target.value)} 
-                required 
-                />
-              </div>
-
-              <div className="info-field">
-                <label className="field-label">Bio</label>
-                <input 
-                className="field-box" 
-                value={bio} 
-                onChange={(event) => setBio(event.target.value)} 
-                required 
-                />
-              </div>
-
-              <div className="info-field">
-                <label className="field-label">Major</label>
-                <input 
-                className="field-box" 
-                value={major} 
-                onChange={(event) => setMajor(event.target.value)} 
-                required 
-                />
-              </div>
-
-              <div className="info-field">
-                <label className="field-label">Year</label>
-                <input 
-                className="field-box" 
-                type="number"
-                value={graduationYear} 
-                onChange={(event) => setGraduationYear(event.target.value)} 
-                required 
-                />
-              </div>
-
-              <div className="info-field">
-                <label className="field-label">Upload Image</label>
-                <input 
-                className="field-box" 
-                type="file"
-                accept="image/*"
-                onChange={(event) => setImage(event.target.files[0])} 
-                required 
-                />
-              </div>
+        {/*bottom button bar for both view and edit/create modes */}
+        <div className="form-submit-row">
+          {isViewMode ? (
+            <>
+              <button type="button" className="save-changes-btn" onClick={startEditing}>
+                EDIT PROFILE
+              </button>
+              <button type="button" className="delete-profile-button" onClick={handleDelete}>
+                DELETE PROFILE
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="submit" className="save-changes-btn">
+                SAVE PROFILE
+              </button>
+              {isEditing && (
+                <button
+                  type="button"
+                  className="cancel-profile-button"
+                  onClick={() => setIsEditing(false)}
+                >
+                  CANCEL
+                </button>
+              )}
+            </>
+          )}
           </div>
-
-          {/* Buttons */}
-          <div className="buttons my-profile">
-            <button 
-              type="submit" 
-              className="save-profile-button" 
-              aria-label="Save"   
-            >
-            SAVE
-            </button>
-            <button 
-              type="button" 
-              className="cancel-profile-button" 
-              aria-label="Cancel" 
-              onClick={() => isEditing && setIsEditing(false)}      
-            >
-            CANCEL
-            </button>
-          </div>
-        </form>
       </div>
-    </div>
-    )
+    </form>
+  );
+}
 
 
+         
+    
 
 
-  }
+      
 
-
-  }
 
 
 //page
@@ -350,14 +394,6 @@ function Saved({students, savedIDs, toggleSave}){
   )
 }
 
-function InfoField ({label, value, fallback = "Not listed."}){
-  return (
-    <div className="info-field">
-      <span className="field-label">{label}</span>
-      <div className="field-box">{value|| fallback}</div>
-    </div>
-  ) 
-}
 
 //page
 function ProfileView({savedIDs, toggleSave, getUserById}){
@@ -591,7 +627,8 @@ function App() {
   const [savedIDs, setSavedIDs] = useState([]);
   const [sortBy, setSortBy] = useState("Recommended");
   const [isLoading, setIsLoading] = useState(true);
-  const [myUser, setMyUser] = useState(null);
+  const [myUser, setMyUser] = useState(fallbackStudents[0]);
+  /*const [myUser, setMyUser] = useState(null);*/
 
   // effects
   useEffect(() => {

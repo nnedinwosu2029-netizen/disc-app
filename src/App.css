@@ -472,6 +472,16 @@ margin-top: 20px
   background-color: #FFF8FB;
   display: flex;
   align-items: center;
+  font-family: inherit;
+  font-size: 1rem;
+  color: inherit;
+}
+
+
+
+.view-bio-textarea{
+  border: 0px;
+
 }
 
 .concerts-card {
@@ -502,11 +512,172 @@ margin-top: 20px
   height: 110px;
   border-radius: 50%;
   background-color: #F8D7E8;
-  border: 2px solid #E0559A; /* optional subtle pink border */
   flex-shrink: 0;
 }
 
+.edit-profile-layout {
+  display: flex;
+  gap: 4rem;
+  padding: 3.5rem 5rem;
+  align-items: flex-start;
+  width: 100%;
+}
 
+.edit-profile-left {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
 
+.large-avatar {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  align-self: center;
+  object-fit: cover;
+}
+
+.upload-photo-btn {
+  background-color: #4E2A84;
+  color: #FFFFFF;
+  text-align: center;
+  padding: 0.9rem;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.upload-photo-btn:hover {
+  opacity: 0.9;
+}
+
+.bio-textarea {
+  min-height: 120px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.edit-profile-right {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.edit-profile-right h2 {
+  margin: 0 0 1.75rem 0;
+  font-size: 2.25rem;
+}
+
+/* 6-column grid*/
+.staggered-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.span-1 {
+  grid-column: span 1;
+}
+
+.span-2 {
+  grid-column: span 2; /*takes up 2/6 of the row*/
+}
+
+.span-4 {
+  grid-column: span 4;
+}
+
+/* spotify button (edit/create) + status badge (view) */
+.spotify-btn,
+.spotify-status {
+  border-radius: 10px;
+  height: 45px;
+  font-weight: bold;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  font-size: 1rem;
+  font-family: inherit; 
+}
+
+.spotify-btn {
+  background-color: #1DB954;
+  color: #1E1530;
+  border: none;
+  cursor: pointer;
+}
+
+.spotify-btn.connected {
+  background-color: #F8D7E8;
+  color: #1E1530;
+  border: 2px solid #E0559A;
+}
+
+.spotify-btn:hover {
+  opacity: 0.9;
+}
+
+.spotify-status.connected {
+  background-color: #1DB954;
+  color: #1E1530;
+}
+
+.spotify-status.disconnected {
+  background-color: #EAEAEA;
+  color: #5A4B6B;
+  border: 2px dashed #999;
+}
+
+/* Full-Width Bottom Action Buttons */
+.form-submit-row {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  width: 100%;
+}
+
+.save-changes-btn {
+  flex: 1;
+  background-color: #4E2A84;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.save-changes-btn:hover {
+  opacity: 0.9;
+}
+
+.delete-profile-button,
+.cancel-profile-button {
+  background-color: #F8D7E8;
+  color: #1E1530;
+  border: 2px solid #E0559A;
+  border-radius: 10px;
+  padding: 1rem 2rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.delete-profile-button:hover,
+.cancel-profile-button:hover {
+  background-color: #E0559A;
+  color: #FFFFFF;
+}
+
+.card-info h3,
+.profile-title-info h2,
+.edit-profile-right h2 {
+  text-transform: uppercase;
+}
 
 
