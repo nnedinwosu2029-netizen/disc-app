@@ -495,6 +495,18 @@ margin-top: 20px
 }
 
 
+/* my profile*/
+
+.avatar-placeholder {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background-color: #F8D7E8;
+  border: 2px solid #E0559A; /* optional subtle pink border */
+  flex-shrink: 0;
+}
+
+
 
 
 

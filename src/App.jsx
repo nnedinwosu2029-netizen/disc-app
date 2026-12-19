@@ -43,6 +43,268 @@ function LoadingScreen(){
   )
 }
 
+
+//page
+function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
+  const [isEditing, setIsEditing] = useState(false); /*toggle between viewing your profile and editing it*/
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [bio, setBio] = useState("");
+  const [major, setMajor] = useState("");
+  const [graduationYear, setGraduationYear] = useState("");
+  const [image, setImage] = useState(null);
+
+  /*for editing the info fields (for the form)*/
+  async function handleSubmit(event){
+    event.preventDefault();
+    /*myUser.firstName holds your old saved profile data from the server, 
+    while the firstName state variable holds what you are currently typing 
+    into the form input.*/
+    const userData = {
+      firstName,
+      lastName, 
+      email,
+      bio,
+      major,
+      graduationYear,
+      image,
+      /*If you uploaded a new image file: URL.createObjectURL(image) creates a temporary local browser URL 
+      for that file so your picture shows up right away. If you didn't pick a new file (image is null): It 
+      falls back to myUser?.profilePicture (the ?. safely checks if myUser exists without crashing if myUser 
+      is null), keeping your old profile picture when editing.*/
+      profilePicture: image ? URL.createObjectURL(image) : myUser?.profilePicture
+    }
+    if (myUser && isEditing){ /*updating exisitng profile (there's stuff) */
+        const updated = await updateUser(myUser.id, userData);
+        console.log("updated user information:", updated);
+        setMyUser(updated);
+        setIsEditing(false);
+
+    } else { /*creating new profile (blank slate)*/
+        const created = await createUser(userData);
+        console.log("created new user:", created);
+        setMyUser(created);
+    }
+
+  }
+
+
+
+  /*VIEWING PROFILE*/
+  if (myUser && !isEditing){ /*if myUser exists (is not null) and we're in view mode...*/
+    return(
+    <div className="profile-layout">
+      <div className="profile-main-card">
+        {/* Top Header */}
+        <div className="profile-header">
+          {myUser?.profilePicture ? (
+            <img
+              className="profile-avatar"
+              src={myUser.profilePicture}
+              alt={`Profile photo of ${myUser.firstName} ${myUser.lastName}`}
+            />
+          ) : (
+            <div className="avatar-placeholder"></div>
+          )}
+          <div className="profile-title-info">
+            <h2>{myUser.firstName} {myUser.lastName}</h2>
+            <p>{myUser.age || "--"} · {myUser.graduationYear} · {myUser.major}</p>
+            <p>{myUser.bio || "Short Bio..."}</p>
+          </div>
+        </div>
+
+        {/* Profile Info Grid */}
+        <div className="profile-info-grid">
+          <InfoField label="Email" value={myUser.email}/>
+          <InfoField label="School" value={myUser.school}/>
+          <InfoField label="Interests" value={myUser.interests}/>
+          <InfoField label="Instagram" value={myUser.instagram}/>
+          <InfoField label="Clubs" value={myUser.clubs}/>
+        </div>
+
+        {/* Buttons */}
+        <div className="buttons my-profile">
+        <button 
+          type="button" 
+          className="edit-profile-button" 
+          aria-label="Edit user" 
+          onClick={ () => {
+            setIsEditing(true), /*switches to editing mode*/
+            setFirstName(myUser.firstName),
+            setLastName(myUser.lastName),
+            setEmail(myUser.email),
+            setBio(myUser.bio),
+            setMajor(myUser.major),
+            setGraduationYear(myUser.graduationYear),
+            setImage(null) /*no new photo file has been selected yet*/
+            }
+          }
+        >
+          EDIT PROFILE
+        </button>
+
+        <button 
+          type="button" 
+          className="delete-profile-button" 
+          aria-label="Delete user" 
+          onClick={ async() => {
+            try {
+              await deleteUser(myUser.id); /*delete user*/
+              setMyUser(null); /*set myUser to null*/
+              setFirstName(""); /*clear fields*/
+              setLastName("");
+              setEmail("");
+              setBio("");
+              setMajor("");
+              setGraduationYear("");
+              setImage(null)
+            } catch(error) {
+                console.error("Failed to delete user:", error);
+            }
+          }}
+        >
+          DELETE PROFILE
+        </button>
+        </div>
+
+      </div>
+    </div>
+    )
+  }
+  /*EDITING MODE*/
+  if (!myUser || isEditing){ /*if myUser (profile) does not exist and we're in ediitng mode (update or create)....*/
+    return(
+    <div className="profile-layout">
+      <div className="profile-main-card">
+        {/* Top Header */}
+        <div className="profile-header">
+          {myUser?.profilePicture ? (
+            <img
+              className="profile-avatar"
+              src={myUser.profilePicture}
+              alt={`Profile photo of ${myUser.firstName} ${myUser.lastName}`}
+            />
+          ) : (
+            <div className="avatar-placeholder"></div>
+          )}
+          <div className="profile-title-info">
+            <h2>{isEditing ? "EDIT PROFILE" : "CREATE PROFILE"}</h2>
+            <p>{myUser?.age || "--"} · {myUser.graduationYear} · {myUser.major}</p>
+            <p>{myUser.bio || "Short Bio..."}</p>
+          </div>
+        </div>
+
+        {/* Profile Info Grid */}
+        <form onSubmit={handleSubmit}>
+            <div className="profile-info-grid">
+              <div className="info-field">
+                <label className="field-label">First Name</label>
+                {/* Displays `firstName` in a required styled box, and updates `firstName` with `event.target.value` whenever the user types */}
+                <input 
+                className="field-box" 
+                value={firstName} 
+                onChange={(event) => setFirstName(event.target.value)} 
+                required 
+                />
+              </div>
+
+              <div className="info-field">
+                <label className="field-label">Last Name</label>
+                <input 
+                className="field-box" 
+                value={lastName} 
+                onChange={(event) => setLastName(event.target.value)} 
+                required 
+                />
+              </div>
+
+              <div className="info-field">
+                <label className="field-label">Email</label>
+                <input 
+                className="field-box" 
+                type="email"
+                value={email} 
+                onChange={(event) => setEmail(event.target.value)} 
+                required 
+                />
+              </div>
+
+              <div className="info-field">
+                <label className="field-label">Bio</label>
+                <input 
+                className="field-box" 
+                value={bio} 
+                onChange={(event) => setBio(event.target.value)} 
+                required 
+                />
+              </div>
+
+              <div className="info-field">
+                <label className="field-label">Major</label>
+                <input 
+                className="field-box" 
+                value={major} 
+                onChange={(event) => setMajor(event.target.value)} 
+                required 
+                />
+              </div>
+
+              <div className="info-field">
+                <label className="field-label">Year</label>
+                <input 
+                className="field-box" 
+                type="number"
+                value={graduationYear} 
+                onChange={(event) => setGraduationYear(event.target.value)} 
+                required 
+                />
+              </div>
+
+              <div className="info-field">
+                <label className="field-label">Upload Image</label>
+                <input 
+                className="field-box" 
+                type="file"
+                accept="image/*"
+                onChange={(event) => setImage(event.target.files[0])} 
+                required 
+                />
+              </div>
+          </div>
+
+          {/* Buttons */}
+          <div className="buttons my-profile">
+            <button 
+              type="submit" 
+              className="save-profile-button" 
+              aria-label="Save"   
+            >
+            SAVE
+            </button>
+            <button 
+              type="button" 
+              className="cancel-profile-button" 
+              aria-label="Cancel" 
+              onClick={() => isEditing && setIsEditing(false)}      
+            >
+            CANCEL
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    )
+
+
+
+
+  }
+
+
+  }
+
+
 //page
 function Saved({students, savedIDs, toggleSave}){
 
@@ -329,6 +591,7 @@ function App() {
   const [savedIDs, setSavedIDs] = useState([]);
   const [sortBy, setSortBy] = useState("Recommended");
   const [isLoading, setIsLoading] = useState(true);
+  const [myUser, setMyUser] = useState(null);
 
   // effects
   useEffect(() => {
@@ -403,6 +666,7 @@ async function getUserById(id){
 
 async function createUser(userData){
   try {
+      /*send data to an API*/
       const formData = new FormData();
       formData.append("firstName", userData.firstName);
       formData.append("lastName", userData.lastName);
@@ -431,7 +695,7 @@ async function createUser(userData){
       const newUser = {
         ...userData,
         id: Date.now(), //temporary ID for the new user
-        profilePicture: userData.profilePicture || "https://randomuser.me/api/portraits/lego/1.jpg" //temporary profile picture for the new user
+        profilePicture: userData.profilePicture || null //temporary profile picture for the new user
       };    
       setStudents([...students, newUser]); //adds the new user to the students state variable even if the fetch fails
       return newUser;
@@ -535,6 +799,17 @@ if (isLoading) {
           savedIDs={savedIDs}
           toggleSave={toggleSave} 
           />
+        } 
+      />
+
+      <Route path="/myprofile" element={
+        <MyProfile
+          myUser={myUser}
+          setMyUser={setMyUser}
+          createUser={createUser} 
+          updateUser={updateUser}
+          deleteUser={deleteUser}
+        />
         } 
       />
 
