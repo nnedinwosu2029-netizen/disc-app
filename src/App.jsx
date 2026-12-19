@@ -1,122 +1,868 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useState, useEffect } from 'react'
 import './App.css'
+import { Routes, Route, Link, useParams } from 'react-router-dom';
 
-function App() {
-  const [count, setCount] = useState(0)
+//delete later
+
+//actually implemnt sort and filter!
+//more ui effects
+//desing logo
+//spotify + ticketmaster api
+
+const fallbackStudents = [
+  {id: 1, firstName: "Sam", lastName: "Smith", major: "Computer Science", graduationYear: 2024, sharedArtist: "Taylor Swift", profilePicture: "https://randomuser.me/api/portraits/men/1.jpg"},
+  {id: 2, firstName: "Alex", lastName: "Johnson", major: "Biology", graduationYear: 2025, sharedArtist: "Ed Sheeran", profilePicture: "https://randomuser.me/api/portraits/women/2.jpg"},
+  {id: 3, firstName: "Taylor", lastName: "Williams", major: "Mathematics", graduationYear: 2023, sharedArtist: "Adele", profilePicture: "https://randomuser.me/api/portraits/men/3.jpg"},
+  {id: 4, firstName: "Jordan", lastName: "Brown", major: "Physics", graduationYear: 2026, sharedArtist: "Drake", profilePicture: "https://randomuser.me/api/portraits/women/4.jpg"},
+  {id: 5, firstName: "Morgan", lastName: "Davis", major: "Chemistry", graduationYear: 2024, sharedArtist: "Beyoncé", profilePicture: "https://randomuser.me/api/portraits/men/5.jpg"},
+  {id: 6, firstName: "Casey", lastName: "Miller", major: "Engineering", graduationYear: 2025, sharedArtist: "Bruno Mars", profilePicture: "https://randomuser.me/api/portraits/women/6.jpg"},
+  {id: 7, firstName: "Riley", lastName: "Wilson", major: "Economics", graduationYear: 2023, sharedArtist: "Kendrick Lamar", profilePicture: "https://randomuser.me/api/portraits/men/7.jpg"},
+  {id: 8, firstName: "Jamie", lastName: "Moore", major: "Political Science", graduationYear: 2026, sharedArtist: "Billie Eilish", profilePicture: "https://randomuser.me/api/portraits/women/8.jpg"},
+  {id: 9, firstName: "Drew", lastName: "Taylor", major: "History", graduationYear: 2024, sharedArtist: "Post Malone", profilePicture: "https://randomuser.me/api/portraits/men/9.jpg"},
+  {id: 10, firstName: "Avery", lastName: "Anderson", major: "Philosophy", graduationYear: 2025, sharedArtist: "Ariana Grande", profilePicture: "https://randomuser.me/api/portraits/women/10.jpg"}
+];
+
+
+//all the cards should be buttons, when u click it goes to corrpeonsing profile view id
+
+
+
+
+//page
+function Landing(){
+  return <h1>FRONT ROW</h1>
+}
+
+
+function LoadingScreen(){
+  return (
+    <div className="loading-screen">
+      <div className="spinner"></div>
+      <p>LOADING . . .</p>
+    </div>
+  )
+}
+
+/*displays read-only text for view mode*/
+function InfoField({ label, value, fallback = "", span = 2 }) {
+  return (
+    <div className={`info-field span-${span}`}>
+      <span className="field-label">{label}</span>
+      <div className="field-box">{value || fallback}</div>
+    </div>
+  );
+}
+/*renders an editable input box for edit/crete mode*/
+/*span is a custom prop to control how many columns wide a field stretches inside the 6-column  grid*/
+function FormField({ label, value, onChange, type = "text", required = false, span = 2, min, max }) {
+  return (
+    <div className={`info-field span-${span}`}>
+      <label className="field-label">{label}</label>
+      <input
+        className="field-box"
+        type={type}
+        value={value}
+        min={min}
+        max={max}
+        onChange={(event) => onChange(event.target.value)}
+        required={required}
+      />
+    </div>
+  );
+}
+
+
+
+//page
+function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
+  const [isEditing, setIsEditing] = useState(false); /*toggle between viewing your profile and editing it*/
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [bio, setBio] = useState("");
+  const [major, setMajor] = useState("");
+  const [graduationYear, setGraduationYear] = useState("");
+  const [image, setImage] = useState(null);
+
+  const [age, setAge] = useState("");
+  const [school, setSchool] = useState("");
+  const [interests, setInterests] = useState("");
+  const [instagram, setInstagram] = useState("");
+  const [clubs, setClubs] = useState("");
+
+  const [spotifyConnected, setSpotifyConnected] = useState(false);
+  const isViewMode = myUser && !isEditing;
+
+  /*for editing the info fields (for the form)*/
+  async function handleSubmit(event){
+    event.preventDefault();
+    /*myUser.firstName holds your old saved profile data from the server, 
+    while the firstName state variable holds what you are currently typing 
+    into the form input.*/
+    const userData = {
+      firstName,
+      lastName, 
+      email,
+      bio,
+      major,
+      graduationYear,
+      image,
+      /*If you uploaded a new image file: URL.createObjectURL(image) creates a temporary local browser URL 
+      for that file so your picture shows up right away. If you didn't pick a new file (image is null): It 
+      falls back to myUser?.profilePicture (the ?. safely checks if myUser exists without crashing if myUser 
+      is null), keeping your old profile picture when editing.*/
+      profilePicture: image ? URL.createObjectURL(image) : myUser?.profilePicture
+    }
+    if (myUser && isEditing){ /*updating exisitng profile (there's stuff) */
+        const updated = await updateUser(myUser.id, userData);
+        console.log("updated user information:", updated);
+        setMyUser({ ...updated, age, school, interests, instagram, clubs, spotifyConnected });
+        setIsEditing(false);
+
+    } else { /*creating new profile (blank slate)*/
+        const created = await createUser(userData);
+        console.log("created new user:", created);
+        setMyUser({ ...created, age, school, interests, instagram, clubs, spotifyConnected });
+    }
+
+  }
+
+  /*extracted edit button click handler*/
+  function startEditing() {
+    setIsEditing(true); /*switches to ediitng mode*/
+    setFirstName(myUser.firstName || "");
+    setLastName(myUser.lastName || "");
+    setEmail(myUser.email || "");
+    setBio(myUser.bio || "");
+    setMajor(myUser.major || "");
+    setGraduationYear(myUser.graduationYear || "");
+    setAge(myUser.age || "");
+    setSchool(myUser.school || "");
+    setInterests(myUser.interests || "");
+    setInstagram(myUser.instagram || "");
+    setClubs(myUser.clubs || "");
+    setSpotifyConnected(Boolean(myUser.spotifyConnected));
+    setImage(null); /*no new photo has been selected yet -> we don't need to send the API a new photo since it hasnt been altered*/
+  }
+
+  /*extracted delete button click handler*/
+  async function handleDelete() {
+    try {
+      await deleteUser(myUser.id); /*deletes user*/
+      setMyUser(null); /*set user to null -> user no longer exists*/
+      setFirstName(""); /*clear fields -> clear data from API*/
+      setLastName("");
+      setEmail("");
+      setBio("");
+      setMajor("");
+      setGraduationYear("");
+      setAge("");
+      setSchool("");
+      setInterests("");
+      setInstagram("");
+      setClubs("");
+      setSpotifyConnected(false);
+      setImage(null);
+    } catch (error) {
+      console.error("Failed to delete user:", error);
+    }
+  }
+
+  /* 
+ * Determines which image URL to display in the profile avatar circle:
+ * 1. View Mode: Shows the user's currently saved profilePicture.
+ * 2. Edit/Create Mode (with a newly selected file): Generates a temporary local preview URL via URL.createObjectURL(image).
+ * 3. Edit/Create Mode (no new file selected): Falls back to the existing profilePicture (or undefined if creating a new user, showing the pink placeholder).
+ */
+  const previewUrl = isViewMode
+    ? myUser?.profilePicture
+    : image
+      ? URL.createObjectURL(image)
+      : myUser?.profilePicture;
+
+  /*checks Spotify status from 'myUser' in view mode*/
+  const isSpotifyActive = Boolean(myUser?.spotifyConnected)
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <form onSubmit={handleSubmit} className="edit-profile-layout">
+      {/* Left Column */}
+      <div className="edit-profile-left">
+        {previewUrl ? (
+          <img
+            className="large-avatar"
+            src={previewUrl}
+            alt="Profile avatar"
+          />
+        ) : (
+          <div className="avatar-placeholder large-avatar"></div>
+        )}
+
+        {/*only show UPLOAD PHOTO button when creating or editing */}
+        {!isViewMode && (
+          <>
+            <label htmlFor="photo-upload" className="upload-photo-btn">
+              UPLOAD PHOTO
+            </label>
+            <input
+              id="photo-upload"
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={(event) => setImage(event.target.files[0])}
+            />
+          </>
+        )}
+
+        {/*swap between read-only bio box (view) and editable textarea (edit/create) */}
+        {isViewMode ? (
+          <p className="view-bio-text">{myUser.bio || ""}</p>
+        ) : (
+          <div className="info-field">
+            <label className="field-label" htmlFor="bio-input">Short Bio*</label>
+            <textarea
+              id="bio-input"
+              className="field-box bio-textarea"
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+              required
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Right Column */}
+      <div className="edit-profile-right">
+        {/* dynamic heading based on view, edit, or create */}
+        <h2>
+          {isViewMode
+            ? `${myUser.firstName} ${myUser.lastName}`
+            : isEditing
+              ? "EDIT YOUR PROFILE"
+              : "CREATE YOUR PROFILE"}
+        </h2>
+
+        {/*6-column staggered grid with `span={1}`, `span={2}`, and `span={4}`*/}
+        <div className="staggered-grid">
+          {isViewMode ? (
+            <>
+              <InfoField label="First Name" value={myUser.firstName} span={2} />
+              <InfoField label="Last Name" value={myUser.lastName} span={2} />
+              <InfoField label="Year" value={myUser.graduationYear} span={1} />
+              <InfoField label="Age" value={myUser.age} span={1} />
+
+              <InfoField label="Email" value={myUser.email} span={2} />
+              <InfoField label="Major(s)" value={myUser.major} span={2} />
+              <InfoField label="Interests" value={myUser.interests} span={2} />
+
+              <InfoField label="School" value={myUser.school} span={4} />
+              <InfoField label="Instagram" value={myUser.instagram} span={2} />
+
+              <InfoField label="Clubs/Organizations" value={myUser.clubs} span={4} />
+              {/* spotify status badge in view mode */}
+              <div className={`spotify-status span-2 ${isSpotifyActive ? "connected" : "disconnected"}`}>
+                {isSpotifyActive ? "SPOTIFY CONNECTED" : "SPOTIFY NOT CONNECTED"}
+              </div>
+            </>
+          ) : (
+            <>
+              <FormField label="First Name*" value={firstName} onChange={setFirstName} required span={2} />
+              <FormField label="Last Name*" value={lastName} onChange={setLastName} required span={2} />
+              <FormField label="Year*" type="number" value={graduationYear} onChange={setGraduationYear} required span={1} min={2025} max={2030} />
+              <FormField label="Age" type="number" value={age} onChange={setAge} span={1} min={16} max={99}/>
+
+              <FormField label="Email*" type="email" value={email} onChange={setEmail} required span={2} />
+              <FormField label="Major(s)*" value={major} onChange={setMajor} required span={2} />
+              <FormField label="Interests" value={interests} onChange={setInterests} span={2} />
+
+              <div className="info-field span-4">
+                <label className="field-label" htmlFor="school-select">School</label>
+                <select
+                  id="school-select"
+                  className="field-box"
+                  value={school}
+                  onChange={(event) => setSchool(event.target.value)}
+                >
+                  <option value=""></option>
+                  <option value="Bienen">Bienen</option>
+                  <option value="McCormick">McCormick</option>
+                  <option value="Medill">Medill</option>
+                  <option value="SESP">SESP</option>
+                  <option value="SOC">SOC</option>
+                  <option value="Weinberg">Weinberg</option>
+                </select>
+              </div>
+
+              <FormField label="Instagram" value={instagram} onChange={setInstagram} span={2} />
+
+              <FormField label="Clubs/Organizations" value={clubs} onChange={setClubs} span={4} />
+              {/*interactive connect/disconnect spotify toggle button in edit/create Mode */}
+              <button
+                type="button"
+                className={`spotify-btn span-2 ${spotifyConnected ? "connected" : ""}`}
+                onClick={() => setSpotifyConnected((prev) => !prev)}
+              >
+                {spotifyConnected ? "DISCONNECT SPOTIFY" : "CONNECT SPOTIFY"}
+              </button>
+            </>
+          )}
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+
+        {/*bottom button bar for both view and edit/create modes */}
+        <div className="form-submit-row">
+          {isViewMode ? (
+            <>
+              <button type="button" className="save-changes-btn" onClick={startEditing}>
+                EDIT PROFILE
+              </button>
+              <button type="button" className="delete-profile-button" onClick={handleDelete}>
+                DELETE PROFILE
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="submit" className="save-changes-btn">
+                SAVE PROFILE
+              </button>
+              {isEditing && (
+                <button
+                  type="button"
+                  className="cancel-profile-button"
+                  onClick={() => setIsEditing(false)}
+                >
+                  CANCEL
+                </button>
+              )}
+            </>
+          )}
+          </div>
+      </div>
+    </form>
+  );
+}
+
+
+         
+    
+
+
+      
+
+
+
+//page
+function Saved({students, savedIDs, toggleSave}){
+
+  const savedIDSet = new Set(savedIDs); //makes lookups instantaneous
+  const savedStudents = students.filter((student) => savedIDSet.has(student.id));
+  if (savedStudents.length === 0) { /*if there are no saved students...*/
+    return(
+      <div className="empty-saved">
+        <p>No saved students yet.</p>
+        <Link to="/browse" className="browseBtn">
+          BROWSE
+        </Link>
+      </div>
+    )
+
+  }
+  return (
+    <main className="body"> 
+      <section className="rec-section" aria-labelledby="saved-heading">
+        <h2 id="saved-heading">SAVED PROFILES</h2>
+          <div className="saved-card-grid">
+          {savedStudents.map((student) => (
+            <Card
+              key={student.id}
+              id={student.id}
+              variant="saved"
+              firstName={student.firstName}
+              lastName={student.lastName}
+              email={student.email}
+              bio={student.bio}
+              major={student.major}
+              graduationYear={student.graduationYear}
+              profilePicture={student.profilePicture}
+              sharedArtist={student.sharedArtist}
+              isSaved={true}
+              onToggle={() => toggleSave(student.id)}
+              />
+              ))}
+          </div>
+        </section>
+    </main>          
+
+  )
+}
+
+
+//page
+function ProfileView({savedIDs, toggleSave, getUserById}){
+  const { id } = useParams();
+  const [student, setStudent] = useState(null);
+  const [isLoading, setIsLoading] = useState(true); 
+
+  const isMatched = false; /*PLACEHOLDER UNTIL MUTIAL MATCHING IN HW 7*/
+
+  useEffect(() => {
+    async function loadUser(){
+      const user = await getUserById(id); //waits for promise to resolve
+      console.log("user from API:", user);
+      setStudent(user); //saves the array of users to the students state variable
+      setIsLoading(false); //hides loading screen
+    }
+
+    loadUser();
+
+  }, [id]);
+
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  if (!student){
+    return(
+      <div className="empty-saved">
+        <p>Student not found.</p>
+        <Link to="/browse" className="browseBtn">
+          BROWSE
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="profile-layout">
+      <div className="profile-main-card">
+        {/* Top Header */}
+        <div className="profile-header">
+          <img
+            className="profile-avatar"
+            src={student.profilePicture}
+            alt={`Profile photo of ${student.firstName} ${student.lastName}`}
+          />
+          <div className="profile-title-info">
+            <h2>{student.firstName} {student.lastName}</h2>
+            <p>{student.age || "--"} · {student.graduationYear} · {student.major}</p>
+            <p>{student.bio || "Short Bio..."}</p>
+          </div>
+          <button
+            type="button"
+            className="heart-button profile-heart" 
+            aria-label="Save student"
+            aria-pressed={savedIDs.includes(student.id)}
+            onClick={() => toggleSave(student.id)}
+          ></button>
+        </div>
+
+        {/* Top Artists */}
+        <div className="top-artists">
+          <h3>TOP ARTISTS</h3>
+          <div className="artist-pills">
+            <span className="artist-pill">{student.sharedArtist || "Artist"}</span>
+            <span className="artist-pill">Artist</span>
+            <span className="artist-pill">Artist</span>
+          </div>
+        </div>
+
+        {/* Profile Info Grid */}
+        <div className="profile-info-grid">
+          <InfoField label="Email" value={isMatched ? student.email : "🔒 Unlocks when you both save each other."}/>
+          <InfoField label="School" value={student.school}/>
+          <InfoField label="Interests" value={student.interests}/>
+          <InfoField label="Instagram" value={isMatched ? student.instagram : "🔒 Unlocks when you both save each other."}/>
+          <InfoField label="Clubs" value={student.clubs}/>
+        </div>
+
+        {/* Concert Card */}
+          <div className="concerts-card">
+            <h3>CONCERTS YOU MATCH ON</h3>
+            <p>
+            {isMatched
+              ? `Upcoming show: ${student.sharedArtist} Tour`
+              : "🔒 Locked. Unlocks when you both save each other."}
           </p>
+          </div>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    </div>
+  
+  );
+}
 
-      <div className="ticks"></div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+function NavBar(){
+  return (
+    <header className="site-header">
+      <h1 className="logo">FRONT ROW</h1>
+      <nav className="nav-bar">
+        <Link to="/browse">BROWSE</Link>
+        <Link to="/saved">SAVED</Link>
+        <Link to="/myprofile">MY PROFILE</Link>
+      </nav>
+    </header>
+  )
+}
+
+function Footer(){
+  return (
+    <footer className="site-footer">
+      <p>FRONT ROW</p>
+      <nav className="footer-bar">
+        <Link to="/about">ABOUT</Link>
+        <Link to="/privacy">PRIVACY</Link>
+        <Link to="/help">HELP</Link>
+      </nav>
+    </footer>
+  )
+}
+
+function Card({id, firstName, lastName, major, graduationYear, profilePicture, sharedArtist, isSaved, onToggle, variant="browse"}) {
+
+  return (
+    <article className={variant === "saved" ? "saved-card" : "card"}>
+      <Link to={`/profileView/${id}`} className="card-link">
+        <div className="card-top">
+          <img className="avatar" src={profilePicture} width="50" height="50" alt={`Profile photo of ${firstName} ${lastName}`}/>
+          <div className="card-info">
+            <h3>{firstName} {lastName}</h3>
+            <p>{major} · {graduationYear}</p>
+            {variant === "saved" && <p>{sharedArtist}</p>}
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+      </Link>
+        <div className="card-bottom">
+          {variant === "saved" ? (
+            <div className="saved-actions">
+              {/*<button type="button" className="contact-btn">CONTACT</button>
+              <button type="button" className="match-btn">CONCERT MATCH</button> */}
+              <button 
+                type="button" 
+                className="heart-button" 
+                aria-label="Save student" 
+                aria-pressed={isSaved} 
+                onClick={onToggle}
+              ></button>
+            </div>
+        ) : (
+          <>
+          <p>{sharedArtist}</p>
+          <button 
+          type="button" 
+          className="heart-button" 
+          aria-label="Save student" 
+          aria-pressed={isSaved} 
+          onClick={onToggle}
+          ></button>
+          </>
+        )}
         </div>
-      </section>
+    </article>
+  );
+}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+
+function Browse({students, savedIDs, sortBy, setSortBy, toggleSave}) {
+  return (
+    <>
+      <div className="layout">
+        <aside className="filter-box" aria-label="Filters">
+        <h2 className="filter-box-title">FILTERS</h2>
+        <label htmlFor="search">Search</label>
+        <input id="search" type="search"></input>
+        <label htmlFor="sort">Sort</label>
+        <select id="sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+          <option value="Recommended">Recommended</option>
+          <option value="Major">Major</option>
+          <option value="Year">Year</option>
+          <option value="Age">Age</option>
+          <option value="School">School</option>
+          <option value="Top Artist">Top Artist</option>
+        </select>
+        </aside>
+
+        <main className="body"> 
+          <section className="rec-section" aria-labelledby="rec-heading">
+          <h2 id="rec-heading">{sortBy === "Recommended" ? "RECOMMENDED FOR YOU" : "RESULTS"}</h2>
+
+            <p>
+              {sortBy === "Recommended" ? "Ranked by shared top artists" : `Filtered by ${sortBy.toLowerCase()}`}
+            </p>
+            
+            <div className="card-grid">
+              {students.map((student) => (
+                <Card
+                key={student.id}
+                id={student.id}
+                variant="browse"
+                firstName={student.firstName}
+                lastName={student.lastName}
+                email={student.email}
+                bio={student.bio}
+                major={student.major}
+                graduationYear={student.graduationYear}
+                profilePicture={student.profilePicture}
+                sharedArtist={student.sharedArtist}
+                /* Tells the card whether this student is currently 
+                in your saved list (true or false) so the heart 
+                button knows whether to look "liked."*/
+                isSaved={savedIDs.includes(student.id)}
+                /* The action that runs when you click the heart 
+                button, adding or removing that student's ID 
+                from your savedIDs list.*/
+                onToggle={() => toggleSave(student.id)}
+                />
+              ))}
+
+            </div>
+          </section>
+        </main>
+      </div>
     </>
   )
 }
 
-export default App
+function App() {
+  // state variables
+  const [students, setStudents] = useState([]); //start with an empty array so .map() dosen't crash while waiting for the fetch to finish
+  const [savedIDs, setSavedIDs] = useState([]);
+  const [sortBy, setSortBy] = useState("Recommended");
+  const [isLoading, setIsLoading] = useState(true);
+  const [myUser, setMyUser] = useState(fallbackStudents[0]);
+  /*const [myUser, setMyUser] = useState(null);*/
+
+  // effects
+  useEffect(() => {
+    console.log("savedIDS updated:", savedIDs);
+  }, [savedIDs]);
+
+  useEffect(() => {
+    console.log("now filter by:", sortBy);
+  }, [sortBy]);
+
+  //call async fetch function inside useEffect
+  useEffect(() => {
+    async function loadAllUsers(){
+      const users = await getAllUsers(); //waits for promise to resolve
+      console.log("users from API:", users);
+      setStudents(users); //saves the array of users to the students state variable
+      setIsLoading(false); //hides loading screen
+    }
+
+    loadAllUsers();
+
+  }, []); //only run upon initial render
+
+  // function to toggle the saved state of a student ID (heart button)
+  function toggleSave(id){
+    // check if the ID is already saved
+        if (savedIDs.includes(id)){
+          // if the ID is already saved, remove it from the savedIDs array
+          setSavedIDs(savedIDs.filter((savedId) => savedId !== id));     
+        } else {
+          // if the ID is not already saved, add it to the savedIDs array
+          setSavedIDs([...savedIDs, id]);
+        }   
+      }
+
+  // grabs users from the database and sets them to the students state variable
+async function getAllUsers(){
+  try {
+    //pause until the server answers and sends back the data
+    const response = await fetch("https://disc-assignment-5-users-api-aq7m.onrender.com/api/users");
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+    }
+
+    //pause until the browser unpacks that data into a JS array of objects
+    const users = await response.json();
+    return users;  
+
+  } catch (error) {
+    console.error("Failed to fetch users:", error); //runs if wi-fi fails or if we threw an error above
+    return fallbackStudents; // displays hardcoded studnets if fetch fails
+  }
+}
+
+async function getUserById(id){
+  try {
+    const response = await fetch(`https://disc-assignment-5-users-api-aq7m.onrender.com/api/users/${id}`, {
+      method: "GET"
+    }); 
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+    }
+    const user = await response.json();
+    return user;  
+  } catch (error) {
+    console.error(`Failed to fetch user ${id}:`, error); 
+    return students.find(student => student.id === parseInt(id)); //parseInt = converts string to number
+  }
+}
+
+async function createUser(userData){
+  try {
+      /*send data to an API*/
+      const formData = new FormData();
+      formData.append("firstName", userData.firstName);
+      formData.append("lastName", userData.lastName);
+      formData.append("email", userData.email);
+      formData.append("bio", userData.bio);
+      formData.append("major", userData.major);
+      formData.append("graduationYear", userData.graduationYear);
+      if (userData.image) { //checks if image file is provided
+        formData.append("image", userData.image);
+      }
+
+      const response = await fetch("https://disc-assignment-5-users-api-aq7m.onrender.com/api/users", {
+        method: "POST",
+        body: formData
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+      }
+
+      const newUser = await response.json();
+      return newUser;  
+
+  } catch(error){
+      console.error(`Failed to create user ${userData.id}:`, error); 
+      const newUser = {
+        ...userData,
+        id: Date.now(), //temporary ID for the new user
+        profilePicture: userData.profilePicture || null //temporary profile picture for the new user
+      };    
+      setStudents([...students, newUser]); //adds the new user to the students state variable even if the fetch fails
+      return newUser;
+  }
+}
+
+async function updateUser(id, userData){
+  try {
+      const formData = new FormData();
+      formData.append("firstName", userData.firstName);
+      formData.append("lastName", userData.lastName);
+      formData.append("email", userData.email);
+      formData.append("bio", userData.bio);
+      formData.append("major", userData.major);
+      formData.append("graduationYear", userData.graduationYear);
+      if (userData.image) { //checks if image file is provided
+        formData.append("image", userData.image);
+      }
+
+      const response = await fetch(`https://disc-assignment-5-users-api-aq7m.onrender.com/api/users/${id}`, {
+        method: "PUT",
+        body: formData
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`); 
+      }
+
+      const updatedUser = await response.json();
+      return updatedUser;  
+
+  } catch(error){
+      console.error(`Failed to update user ${userData.id}:`, error); 
+      const existing = students.find(student => student.id === parseInt(id));
+      const updatedUser = {
+        ...existing,
+        ...userData,
+        id: parseInt(id)
+      };
+
+
+      setStudents((prevStudents) => prevStudents.map((student) => student.id === id ? updatedUser : student)); //updates the user in the students state variable even if the fetch fails
+      return userData;
+    }
+}
+
+
+async function deleteUser(id){
+  try {
+    const response = await fetch(`https://disc-assignment-5-users-api-aq7m.onrender.com/api/users/${id}`, {
+      method: "DELETE"
+    }); 
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+    }
+    return true;  
+  } catch (error) {
+    console.error(`Failed to delete user ${id}:`, error); 
+    setStudents(students.filter((student) => student.id !== id));
+    return true;
+  }
+}
+
+
+if (isLoading) {
+  return <LoadingScreen />;
+}
+
+  return (
+    <>
+     {/* Navigation */}
+     <NavBar />
+     
+
+    <div className="page-content">
+    {/* Routes */}
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/profileView/:id" element={
+        <ProfileView 
+          savedIDs={savedIDs}
+          toggleSave={toggleSave}
+          getUserById={getUserById}
+            />
+          } 
+        />
+      <Route path="/browse" element={
+        <Browse 
+          savedIDs={savedIDs}
+          students={students}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
+          toggleSave={toggleSave} 
+          />
+        } 
+      />
+
+      <Route path="/saved" element={
+        <Saved 
+          students={students}
+          savedIDs={savedIDs}
+          toggleSave={toggleSave} 
+          />
+        } 
+      />
+
+      <Route path="/myprofile" element={
+        <MyProfile
+          myUser={myUser}
+          setMyUser={setMyUser}
+          createUser={createUser} 
+          updateUser={updateUser}
+          deleteUser={deleteUser}
+        />
+        } 
+      />
+
+
+
+
+
+    </Routes>
+    </div>
+
+    {/* Footer */}
+    <Footer />
+    
+    </>
+  );
+}
+
+
+export default App;

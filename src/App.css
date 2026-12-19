@@ -1,184 +1,683 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+* { box-sizing: border-box; }
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+html, body {
+  height: 100%;
 }
 
-.hero {
-  position: relative;
 
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
 
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+#root {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  min-height: 100vh;
 }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+.page-content {
+  flex: 1; /* grows to fill all empty space, pushing the footer to the bottom */
 }
 
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
+body { /*bodyas defined in html -> change name*/
+  min-width: 1440px;        /* keep whatever width you chose */
+  background-color: #FFF8FB;
+  color: #1E1530; 
+  margin: 0;
   padding: 0;
+  font-family: 'Inter', sans-serif;
   display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+  flex-direction: column;
+  min-height: 100vh;
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+.layout {
+  display: flex;
+  flex: 1;
 }
 
-.ticks {
-  position: relative;
+
+
+.site-header {
+
   width: 100%;
+  height: 100px;
+  
+  background-color: #4E2A84;  
+  color: #FFFFFF;          
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
+  padding: 30px;                /* Space inside the box around text */
+  box-shadow: 0 4px 12px rgba(45, 37, 41, 0.05); 
+  
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-bar {
+  display: flex;
+  gap: 100px;
+  padding: 0px; 
+}
+
+.nav-bar a {
+  white-space: nowrap;
+  color: #FFFFFF; 
+  text-decoration: none;
+}
+
+.site-footer {
+
+
+  width: 100%;
+  height: 100px;
+  
+  background-color: #D9C8F0;  
+  color: #1E1530;          
+
+  padding: 30px;                /* Space inside the box around text */
+  box-shadow: 0 4px 12px rgba(45, 37, 41, 0.05); 
+  
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-bar {
+  display: flex;
+  gap: 100px;
+  padding: 0px;  
+}
+
+.footer-bar a {
+  white-space: nowrap;
+  color: #1E1530; 
+  text-decoration: none;
+}
+
+.site-footer p {
+  font-weight: bold
+}
+
+.layout{
+  display: flex
+}
+
+.filter-box{
+
+  /*position: sticky;*/
+  top: 1rem;
+
+  width: 350px;
+
+  margin-top: 75px;
+  margin-left: 30px;
+
+  flex-shrink: 0;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+
+  padding: 2rem;
+  gap: 1rem;
+  
+
+  background-color: #D9C8F0;  
+  color: #1E1530;  
+  border-radius: 10px;
+
+}
+
+
+
+.filter-box h2{
+  margin: 0 0 0.5rem;
+  padding: 0;
+
+}
+
+.filter-box label {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+
+.filter-box input, .filter-box select{
+  height: 45px;
+  padding: 0 0.5rem;
+  border: 2px solid #4E2A84;
+  border-radius: 10px;
+}
+
+
+
+.body{
+  flex: 1;
+  min-width: 0px;
+  margin-top: 20px;
+  margin-left: 50px;
+
+ 
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+
+  padding: 2rem;
+  gap: 1rem;
+
+  color: #1E1530;  
+  border-radius: 10px;
+
+}
+
+.card-grid{
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+
+#all-students-heading{
+
+margin-top: 20px
+
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card, .saved-card {
+  padding: 1.00rem;
+  background-color: #FFFFFF;
+  color: #1E1530;
+  border-radius: 10px;
+  border: 3px solid #D9C8F0;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+}
+
+.card-link{
+  text-decoration: none; /* Remove underline from links */
+  color: inherit; /* Inherit text color from parent/Keeps oiginal text colors */
+  flex: 1;
+}
+
+.card-bottom{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.0rem;
+
+
+}
+
+.card-bottom p{
+  margin: 0;
+
+}
+
+.avatar{
+  height: 65px;
+  width: 65px;
+  border-radius: 50%;
+
+}
+
+
+.heart-button {
+  transform: scale(0.6);
+  background: none;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+
+  
+  /* Set the container dimensions */
+  width: 50px;
+  height: 50px;
+  position: relative;
+  
+  /* Smooth transition for interactions */
+  transition: transform 0.2s ease;
+}
+
+/* 2. Building the Core Heart Shape */
+.heart-button::before,
+.heart-button::after {
+  content: "";
+  position: absolute;
+  top: 15px; /* Adjust vertical positioning within the button boundary */
+  width: 25px;
+  height: 40px;
+  background-color: #F8D7E8; /* Red color fill */
+  border-radius: 25px 25px 0 0; /* Rounds the top edge to create the humps */
+  
+  /* Define the rotation origin at the bottom center of the rectangle */
+  transform-origin: 0 100%; 
+  /*background-color: #1E1530;*/
+  transition: background-color 0.2s ease;
+}
+
+/* 3. Positioning the Two Halves */
+.heart-button::before {
+  left: 25px;
+  transform: rotate(-45deg);
+}
+
+.heart-button::after {
+  left: 0;
+  transform: rotate(45deg);
+  transform-origin: 100% 100%; /* Mirrors the origin point for the right half */
+}
+
+/* 4. Interactions (Hover & Active States) */
+.heart-button:hover {
+  transform: scale(0.85); /* Slight pop effect */
+}
+
+.heart-button:hover::before,
+.heart-button:hover::after {
+  background-color: #E0559A;
+}
+
+.heart-button:active{
+  transform: scale(0.95); /* Click feedback */
+}
+
+.heart-button:active::before,
+.heart-button:active::after {
+  background-color: #F8D7E8;
+}
+
+.heart-button[aria-pressed="true"]::before,
+.heart-button[aria-pressed="true"]::after {
+  background-color: #E0559A;
+}
+
+
+
+/*Loading Screen*/
+.loading-screen {
+  display: flex; /*turns the container into a flexbox layout so you can easily align its children*/
+  flex-direction: column; /*stacks the children vertically*/
+  align-items: center; /*centers the children horizontally*/
+  justify-content: center; /*centers the children vertically*/
+  min-height: 100vh;
+}
+
+.loading-screen p{
+  color: #4E2A84;
+  font-family: 'Inter', sans-serif;
+  padding-top: 20px;
+}
+
+.spinner {
+  width: 150px; 
+  height: 150px;
+  border-radius: 50%;
+  border: 10px solid #ddd;
+  border-top-color: #4E2A84; /*Colors only the top quarter of that circle's border*/
+}
+
+@keyframes spin{
+  0% {
+    transform: rotate(0deg) /*start at 0°*/
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+  100% {
+    transform: rotate(360deg) /*end at 360°*/
   }
 }
+
+.spinner {
+  animation: spin 1s linear infinite /*take 1 second to complete one full rotation; spin at a steady, constant speed; keep repeating the loop forever*/
+}
+
+
+/*Saved Cards*/
+
+.empty-saved {
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; 
+  min-height: 75vh;
+}
+
+.browseBtn{
+  display: inline-block; /*makes an element sit inline like text*/
+  text-decoration: none; /*remove the default link underline*/
+  background-color: #4E2A84;
+  color: #FFFFFF;
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.browseBtn:hover{
+  opacity: 0.9;
+}
+
+
+
+.saved-card-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.saved-card{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+}
+
+
+/*profile view*/
+
+.profile-layout {
+  width: 100%;
+  padding: 2.5rem 3rem;
+}
+
+.profile-main-card {
+  width: 100%;
+  background-color: #FFFFFF;
+  color: #1E1530;
+  border: 3px solid #D9C8F0;
+  border-radius: 12px;
+  padding: 2.5rem;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.profile-avatar {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover; /*prevents profile photos from looking stretched or squished when placed into a square*/
+}
+
+.profile-title-info h2 {
+  margin: 0 0 0.4rem 0;
+  font-size: 1.75rem;
+}
+
+.profile-title-info p {
+  margin: 0.25rem 0;
+}
+
+.profile-heart {
+  margin-left: auto;
+}
+
+.top-artists {
+  margin-top: 1.75rem;
+}
+
+.top-artists h3 {
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.artist-pills {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.artist-pill {
+  background-color: #4E2A84;
+  color: #FFFFFF;
+  padding: 0.45rem 1.5rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+
+.profile-info-grid {
+  margin-top: 2rem;
+  display: grid; /*turns the container into a grid layout so you can organize its child elements into neat rows and columns*/
+  grid-template-columns: repeat(2, 1fr); /*splits the grid into 2 equal-width columns where each column takes up 1 fraction (50%) of the available space*/
+  gap: 1.25rem;
+}
+
+.info-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.field-box {
+  min-height: 45px; /*never shrinks shorter than 45px*/
+  padding: 0.75rem 1rem;
+  border: 2px solid #4E2A84;
+  border-radius: 10px;
+  background-color: #FFF8FB;
+  display: flex;
+  align-items: center;
+  font-family: inherit;
+  font-size: 1rem;
+  color: inherit;
+}
+
+
+
+.view-bio-textarea{
+  border: 0px;
+
+}
+
+.concerts-card {
+  margin-top: 2.5rem;
+  width: 100%;
+  background-color: #5A4B6B;
+  color: #FFFFFF;
+  border: 2px dashed #4E2A84;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center; /*centers the text horizontally inside its container*/
+}
+
+.concerts-card h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.concerts-card p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+
+/* my profile*/
+
+.avatar-placeholder {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background-color: #F8D7E8;
+  flex-shrink: 0;
+}
+
+.edit-profile-layout {
+  display: flex;
+  gap: 4rem;
+  padding: 3.5rem 5rem;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.edit-profile-left {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.large-avatar {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  align-self: center;
+  object-fit: cover;
+}
+
+.upload-photo-btn {
+  background-color: #4E2A84;
+  color: #FFFFFF;
+  text-align: center;
+  padding: 0.9rem;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.upload-photo-btn:hover {
+  opacity: 0.9;
+}
+
+.bio-textarea {
+  min-height: 120px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.edit-profile-right {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.edit-profile-right h2 {
+  margin: 0 0 1.75rem 0;
+  font-size: 2.25rem;
+}
+
+/* 6-column grid*/
+.staggered-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.span-1 {
+  grid-column: span 1;
+}
+
+.span-2 {
+  grid-column: span 2; /*takes up 2/6 of the row*/
+}
+
+.span-4 {
+  grid-column: span 4;
+}
+
+/* spotify button (edit/create) + status badge (view) */
+.spotify-btn,
+.spotify-status {
+  border-radius: 10px;
+  height: 45px;
+  font-weight: bold;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  font-size: 1rem;
+  font-family: inherit; 
+}
+
+.spotify-btn {
+  background-color: #1DB954;
+  color: #1E1530;
+  border: none;
+  cursor: pointer;
+}
+
+.spotify-btn.connected {
+  background-color: #F8D7E8;
+  color: #1E1530;
+  border: 2px solid #E0559A;
+}
+
+.spotify-btn:hover {
+  opacity: 0.9;
+}
+
+.spotify-status.connected {
+  background-color: #1DB954;
+  color: #1E1530;
+}
+
+.spotify-status.disconnected {
+  background-color: #EAEAEA;
+  color: #5A4B6B;
+  border: 2px dashed #999;
+}
+
+/* Full-Width Bottom Action Buttons */
+.form-submit-row {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  width: 100%;
+}
+
+.save-changes-btn {
+  flex: 1;
+  background-color: #4E2A84;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.save-changes-btn:hover {
+  opacity: 0.9;
+}
+
+.delete-profile-button,
+.cancel-profile-button {
+  background-color: #F8D7E8;
+  color: #1E1530;
+  border: 2px solid #E0559A;
+  border-radius: 10px;
+  padding: 1rem 2rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.delete-profile-button:hover,
+.cancel-profile-button:hover {
+  background-color: #E0559A;
+  color: #FFFFFF;
+}
+
+.card-info h3,
+.profile-title-info h2,
+.edit-profile-right h2 {
+  text-transform: uppercase;
+}
+
+
