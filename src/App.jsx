@@ -672,7 +672,7 @@ function App() {
 async function getAllUsers(){
   try {
     //pause until the server answers and sends back the data
-    const response = await fetch("https://disc-assignment-5-users-api-aq7m.onrender.com/api/users");
+    const response = await fetch("http://localhost:3000/users");
     
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
