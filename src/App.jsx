@@ -672,7 +672,7 @@ function App() {
 async function getAllUsers(){
   try {
     //pause until the server answers and sends back the data
-    const response = await fetch("http://localhost:3000/users");
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/users`);
     
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
