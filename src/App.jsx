@@ -9,6 +9,10 @@ import { Routes, Route, Link, useParams } from 'react-router-dom';
 //desing logo
 //spotify + ticketmaster api
 
+
+/*image: the raw File object you select on your computer and send to the server inside FormData. */
+/*profilePicture: the hosted image URL string the server sends back to you in the user object the <img> tag can display it.*/
+
 const fallbackStudents = [
   {id: 1, firstName: "Sam", lastName: "Smith", major: "Computer Science", graduationYear: 2024, sharedArtist: "Taylor Swift", profilePicture: "https://randomuser.me/api/portraits/men/1.jpg"},
   {id: 2, firstName: "Alex", lastName: "Johnson", major: "Biology", graduationYear: 2025, sharedArtist: "Ed Sheeran", profilePicture: "https://randomuser.me/api/portraits/women/2.jpg"},
@@ -627,8 +631,8 @@ function App() {
   const [savedIDs, setSavedIDs] = useState([]);
   const [sortBy, setSortBy] = useState("Recommended");
   const [isLoading, setIsLoading] = useState(true);
-  const [myUser, setMyUser] = useState(fallbackStudents[0]);
-  /*const [myUser, setMyUser] = useState(null);*/
+  /*const [myUser, setMyUser] = useState(fallbackStudents[0]);*/
+  const [myUser, setMyUser] = useState(null);
 
   // effects
   useEffect(() => {
