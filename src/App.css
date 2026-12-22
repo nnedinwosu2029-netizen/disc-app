@@ -176,12 +176,6 @@ body { /*bodyas defined in html -> change name*/
 }
 
 
-#all-students-heading{
-
-margin-top: 20px
-
-}
-
 .card {
   display: flex;
   flex-direction: column;
@@ -224,10 +218,9 @@ margin-top: 20px
 }
 
 .avatar{
-  height: 65px;
-  width: 65px;
+  height: 85px;
+  width: 85px;
   border-radius: 50%;
-
 }
 
 
@@ -427,11 +420,13 @@ margin-top: 20px
   margin-left: auto;
 }
 
-.top-artists {
+.top-artists, 
+.shared-artists {
   margin-top: 1.75rem;
 }
 
-.top-artists h3 {
+.top-artists h3,
+.shared-artists h3 {
   font-size: 0.95rem;
   margin-bottom: 0.75rem;
 }
@@ -448,6 +443,7 @@ margin-top: 20px
   border-radius: 20px;
   font-size: 0.85rem;
 }
+
 
 .profile-info-grid {
   margin-top: 2rem;
@@ -509,14 +505,6 @@ margin-top: 20px
 
 
 /* my profile*/
-
-.avatar-placeholder {
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  background-color: #ebebeb;
-  flex-shrink: 0;
-}
 
 .edit-profile-layout {
   display: flex;

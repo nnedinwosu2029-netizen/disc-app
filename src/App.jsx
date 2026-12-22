@@ -4,9 +4,9 @@ import { Routes, Route, Link, useParams } from 'react-router-dom';
 
 //delete later
 
-//actually implemnt sort and filter!
+//actually implement sort and filter!
 //more ui effects
-//desing logo
+//designing logo
 //spotify + ticketmaster api
 
 
@@ -198,7 +198,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
             alt="Profile avatar"
           />
         ) : (
-          <div className="avatar-placeholder large-avatar"></div>
+          <div className="large-avatar default-avatar"></div>
         )}
 
         {/*only show UPLOAD PHOTO button when creating or editing */}
@@ -386,7 +386,7 @@ function Saved({students, savedIDs, toggleSave}){
               major={student.major}
               graduationYear={student.graduationYear}
               profilePicture={student.profilePicture}
-              sharedArtist={student.sharedArtist}
+              topArtists={student.topArtists}
               isSaved={true}
               onToggle={() => toggleSave(student.id)}
               />
@@ -400,7 +400,7 @@ function Saved({students, savedIDs, toggleSave}){
 
 
 //page
-function ProfileView({savedIDs, toggleSave, getUserById}){
+function ProfileView({savedIDs, toggleSave, getUserById, students}){
   const { id } = useParams();
   const [student, setStudent] = useState(null);
   const [isLoading, setIsLoading] = useState(true); 
@@ -447,7 +447,7 @@ function ProfileView({savedIDs, toggleSave, getUserById}){
               alt={`Profile photo of ${student.firstName} ${student.lastName}`}
             />
           ) : (
-            <div className="avatar-placeholder default-avatar"></div>
+            <div className="avatar default-avatar"></div>
           )}
 
           <div className="profile-title-info">
@@ -468,7 +468,16 @@ function ProfileView({savedIDs, toggleSave, getUserById}){
         <div className="top-artists">
           <h3>TOP ARTISTS</h3>
           <div className="artist-pills">
-            <span className="artist-pill">{student.sharedArtist || "Artist"}</span>
+            {(students.topArtists ?? []).map((artist) => (
+              <span key={artist} className="artist-pill">{artist}</span>   
+            ))}
+          </div>
+        </div>
+
+        <div className="shared-artists">
+          <h3>SHARED ARTISTS</h3>
+          <div className="artist-pills">
+            <span className="artist-pill">Artist</span> {/*span = inline container*/}
             <span className="artist-pill">Artist</span>
             <span className="artist-pill">Artist</span>
           </div>
@@ -525,7 +534,7 @@ function Footer(){
   )
 }
 
-function Card({id, firstName, lastName, major, graduationYear, profilePicture, sharedArtist, isSaved, onToggle, variant="browse"}) {
+function Card({id, firstName, lastName, major, graduationYear, profilePicture, topArtists, isSaved, onToggle, variant="browse"}) {
 
   return (
     <article className={variant === "saved" ? "saved-card" : "card"}>
@@ -539,12 +548,12 @@ function Card({id, firstName, lastName, major, graduationYear, profilePicture, s
               alt={`Profile photo of ${firstName} ${lastName}`}
             />
           ) : (
-            <div className="avatar-placeholder default-avatar"></div>
+            <div className="avatar default-avatar"></div>
           )}
           <div className="card-info">
             <h3>{firstName} {lastName}</h3>
             <p>{major} · {graduationYear}</p>
-            {variant === "saved" && <p>{sharedArtist}</p>}
+            {variant === "saved" && <p>{topArtists?.[0]}</p>}
           </div>
         </div>
       </Link>
@@ -563,7 +572,7 @@ function Card({id, firstName, lastName, major, graduationYear, profilePicture, s
             </div>
         ) : (
           <>
-          <p>{sharedArtist}</p>
+          <p>{topArtists?.[0]}</p>
           <button 
           type="button" 
           className="heart-button" 
@@ -589,12 +598,11 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave}) {
         <input id="search" type="search"></input>
         <label htmlFor="sort">Sort</label>
         <select id="sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-          <option value="Recommended">Recommended</option>
+          <option value="Recommended">Recommended</option> {/*based on how many top artists you share*/}
           <option value="Major">Major</option>
           <option value="Year">Year</option>
           <option value="Age">Age</option>
           <option value="School">School</option>
-          <option value="Top Artist">Top Artist</option>
         </select>
         </aside>
 
@@ -619,7 +627,7 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave}) {
                 major={student.major}
                 graduationYear={student.graduationYear}
                 profilePicture={student.profilePicture}
-                sharedArtist={student.sharedArtist}
+                topArtists={student.topArtists}
                 /* Tells the card whether this student is currently 
                 in your saved list (true or false) so the heart 
                 button knows whether to look "liked."*/
@@ -834,6 +842,7 @@ if (isLoading) {
           savedIDs={savedIDs}
           toggleSave={toggleSave}
           getUserById={getUserById}
+          students={students}
             />
           } 
         />
