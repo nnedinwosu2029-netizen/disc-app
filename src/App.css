@@ -304,6 +304,9 @@ margin-top: 20px
 
 
 
+
+
+
 /*Loading Screen*/
 .loading-screen {
   display: flex; /*turns the container into a flexbox layout so you can easily align its children*/
@@ -511,7 +514,7 @@ margin-top: 20px
   width: 110px;
   height: 110px;
   border-radius: 50%;
-  background-color: #F8D7E8;
+  background-color: #ebebeb;
   flex-shrink: 0;
 }
 
@@ -677,6 +680,19 @@ margin-top: 20px
 .card-info h3,
 .profile-title-info h2,
 .edit-profile-right h2 {
+  text-transform: uppercase;
+}
+
+/*deault avatar photo*/
+.default-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ebebeb;
+  color: #1E1530;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 

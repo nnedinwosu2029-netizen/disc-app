@@ -440,11 +440,16 @@ function ProfileView({savedIDs, toggleSave, getUserById}){
       <div className="profile-main-card">
         {/* Top Header */}
         <div className="profile-header">
-          <img
-            className="profile-avatar"
-            src={student.profilePicture}
-            alt={`Profile photo of ${student.firstName} ${student.lastName}`}
-          />
+          {student.profilePicture ? (
+            <img
+              className="profile-avatar"
+              src={student.profilePicture}
+              alt={`Profile photo of ${student.firstName} ${student.lastName}`}
+            />
+          ) : (
+            <div className="avatar-placeholder default-avatar"></div>
+          )}
+
           <div className="profile-title-info">
             <h2>{student.firstName} {student.lastName}</h2>
             <p>{student.age || "--"} · {student.graduationYear} · {student.major}</p>
@@ -526,7 +531,16 @@ function Card({id, firstName, lastName, major, graduationYear, profilePicture, s
     <article className={variant === "saved" ? "saved-card" : "card"}>
       <Link to={`/profileView/${id}`} className="card-link">
         <div className="card-top">
-          <img className="avatar" src={profilePicture} width="50" height="50" alt={`Profile photo of ${firstName} ${lastName}`}/>
+          { profilePicture ? (
+            <img 
+              className="avatar" 
+              src={profilePicture} 
+              width="50" height="50" 
+              alt={`Profile photo of ${firstName} ${lastName}`}
+            />
+          ) : (
+            <div className="avatar-placeholder default-avatar"></div>
+          )}
           <div className="card-info">
             <h3>{firstName} {lastName}</h3>
             <p>{major} · {graduationYear}</p>
