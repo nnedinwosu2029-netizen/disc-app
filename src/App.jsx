@@ -712,7 +712,7 @@ async function getAllUsers(){
 
 async function getUserById(id){
   try {
-    const response = await fetch(`https://disc-assignment-5-users-api-aq7m.onrender.com/api/users/${id}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/users/${id}`, {
       method: "GET"
     }); 
 
@@ -721,9 +721,10 @@ async function getUserById(id){
     }
     const user = await response.json();
     return user;  
+
   } catch (error) {
-    console.error(`Failed to fetch user ${id}:`, error); 
-    return students.find(student => student.id === parseInt(id)); //parseInt = converts string to number
+      console.error(`Failed to fetch user ${id}:`, error); 
+      return students.find(student => student.id === parseInt(id)); //parseInt = converts string to number
   }
 }
 
@@ -737,11 +738,18 @@ async function createUser(userData){
       formData.append("bio", userData.bio);
       formData.append("major", userData.major);
       formData.append("graduationYear", userData.graduationYear);
+      formData.append("age", userData.age);
+      formData.append("school", userData.school);
+      formData.append("interests", userData.interests);
+      formData.append("instagram", userData.instagram);
+      formData.append("clubs", userData.clubs);
+      formData.append("spotifyConnected", userData.spotifyConnected);
+      formData.append("topArtists", userData.topArtists);
       if (userData.image) { //checks if image file is provided
         formData.append("image", userData.image);
       }
 
-      const response = await fetch("https://disc-assignment-5-users-api-aq7m.onrender.com/api/users", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/users`, {
         method: "POST",
         body: formData
       });
@@ -774,11 +782,18 @@ async function updateUser(id, userData){
       formData.append("bio", userData.bio);
       formData.append("major", userData.major);
       formData.append("graduationYear", userData.graduationYear);
+      formData.append("age", userData.age);
+      formData.append("school", userData.school);
+      formData.append("interests", userData.interests);
+      formData.append("instagram", userData.instagram);
+      formData.append("clubs", userData.clubs);
+      formData.append("spotifyConnected", userData.spotifyConnected);
+      formData.append("topArtists", userData.topArtists);
       if (userData.image) { //checks if image file is provided
         formData.append("image", userData.image);
       }
 
-      const response = await fetch(`https://disc-assignment-5-users-api-aq7m.onrender.com/api/users/${id}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/users/${id}`, {
         method: "PUT",
         body: formData
       });
@@ -808,7 +823,7 @@ async function updateUser(id, userData){
 
 async function deleteUser(id){
   try {
-    const response = await fetch(`https://disc-assignment-5-users-api-aq7m.onrender.com/api/users/${id}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/users/${id}`, {
       method: "DELETE"
     }); 
     if (!response.ok) {
