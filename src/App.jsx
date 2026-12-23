@@ -107,26 +107,45 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
       firstName,
       lastName, 
       email,
-      bio,
       major,
-      graduationYear,
-      image,
+      /*stores as integer instead of text (Postgres rejects "" for an integer column)*/
+      graduationYear: graduationYear ? Number(graduationYear) : null,
+      bio,
       /*If you uploaded a new image file: URL.createObjectURL(image) creates a temporary local browser URL 
       for that file so your picture shows up right away. If you didn't pick a new file (image is null): It 
       falls back to myUser?.profilePicture (the ?. safely checks if myUser exists without crashing if myUser 
       is null), keeping your old profile picture when editing.*/
-      profilePicture: image ? URL.createObjectURL(image) : myUser?.profilePicture
+      /*pass along whatever the saved user already has*/
+      profilePicture: myUser?.profilePicture,
+      age: age ? Number(age) : null, 
+      school,
+      interests,
+      instagram,
+      clubs, 
+      spotifyConnected,
+      /*topArtists has no form field, so there's no state variable to read. 
+      This line passes through whatever the saved user already has. For a 
+      brand-new profile, myUser is null, so the ?. makes it undefined.*/
+      topArtists: myUser?.topArtists 
     }
     if (myUser && isEditing){ /*updating exisitng profile (there's stuff) */
         const updated = await updateUser(myUser.id, userData);
         console.log("updated user information:", updated);
-        setMyUser({ ...updated, age, school, interests, instagram, clubs, spotifyConnected });
+        if (!updated){
+          alert("Unable to save your profile.")
+          return; // keeps the form open with your typing
+        }
+        setMyUser(updated);
         setIsEditing(false);
 
     } else { /*creating new profile (blank slate)*/
         const created = await createUser(userData);
         console.log("created new user:", created);
-        setMyUser({ ...created, age, school, interests, instagram, clubs, spotifyConnected });
+        if (!created){
+          alert("Unable to create your profile.")
+          return; // keeps the form open with your typing
+        }
+        setMyUser(created);
     }
 
   }
@@ -152,7 +171,11 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
   /*extracted delete button click handler*/
   async function handleDelete() {
     try {
-      await deleteUser(myUser.id); /*deletes user*/
+      const deleted = await deleteUser(myUser.id); /*deletes user*/
+      if (!updated){
+        alert("Unable to delete your profile.");
+        return;
+      }
       setMyUser(null); /*set user to null -> user no longer exists*/
       setFirstName(""); /*clear fields -> clear data from API*/
       setLastName("");
@@ -435,6 +458,10 @@ function ProfileView({savedIDs, toggleSave, getUserById, students}){
     )
   }
 
+  /*compute shared artists*/
+  const me = students.find((s) => (s.id === 1));
+  const sharedArtists = me?.topArtists?.filter((a) => student.topArtists?.includes(a)) ?? [];
+
   return (
     <div className="profile-layout">
       <div className="profile-main-card">
@@ -468,18 +495,19 @@ function ProfileView({savedIDs, toggleSave, getUserById, students}){
         <div className="top-artists">
           <h3>TOP ARTISTS</h3>
           <div className="artist-pills">
-            {(students.topArtists ?? []).map((artist) => (
+            {(student.topArtists ?? []).map((artist) => ( /*?? [] = if the result is missing, use an empty array*/
               <span key={artist} className="artist-pill">{artist}</span>   
             ))}
           </div>
         </div>
 
+
         <div className="shared-artists">
           <h3>SHARED ARTISTS</h3>
           <div className="artist-pills">
-            <span className="artist-pill">Artist</span> {/*span = inline container*/}
-            <span className="artist-pill">Artist</span>
-            <span className="artist-pill">Artist</span>
+            {(sharedArtists).map((artist) => (
+              <span key={artist} className="artist-pill">{artist}</span>   
+            ))}
           </div>
         </div>
 
@@ -731,27 +759,10 @@ async function getUserById(id){
 async function createUser(userData){
   try {
       /*send data to an API*/
-      const formData = new FormData();
-      formData.append("firstName", userData.firstName);
-      formData.append("lastName", userData.lastName);
-      formData.append("email", userData.email);
-      formData.append("bio", userData.bio);
-      formData.append("major", userData.major);
-      formData.append("graduationYear", userData.graduationYear);
-      formData.append("age", userData.age);
-      formData.append("school", userData.school);
-      formData.append("interests", userData.interests);
-      formData.append("instagram", userData.instagram);
-      formData.append("clubs", userData.clubs);
-      formData.append("spotifyConnected", userData.spotifyConnected);
-      formData.append("topArtists", userData.topArtists);
-      if (userData.image) { //checks if image file is provided
-        formData.append("image", userData.image);
-      }
-
       const response = await fetch(`${import.meta.env.VITE_API_URL}/users`, {
         method: "POST",
-        body: formData
+        headers: { "Content-Type": "application/json" }, /*tells the API the body (data) is JSON*/
+        body: JSON.stringify(userData), /*turns your object into the JSON text that goes over the network*/
       });
 
       if (!response.ok) {
@@ -762,40 +773,17 @@ async function createUser(userData){
       return newUser;  
 
   } catch(error){
-      console.error(`Failed to create user ${userData.id}:`, error); 
-      const newUser = {
-        ...userData,
-        id: Date.now(), //temporary ID for the new user
-        profilePicture: userData.profilePicture || null //temporary profile picture for the new user
-      };    
-      setStudents([...students, newUser]); //adds the new user to the students state variable even if the fetch fails
-      return newUser;
+      console.error("Failed to create user", error); 
+      return null;
   }
 }
 
 async function updateUser(id, userData){
   try {
-      const formData = new FormData();
-      formData.append("firstName", userData.firstName);
-      formData.append("lastName", userData.lastName);
-      formData.append("email", userData.email);
-      formData.append("bio", userData.bio);
-      formData.append("major", userData.major);
-      formData.append("graduationYear", userData.graduationYear);
-      formData.append("age", userData.age);
-      formData.append("school", userData.school);
-      formData.append("interests", userData.interests);
-      formData.append("instagram", userData.instagram);
-      formData.append("clubs", userData.clubs);
-      formData.append("spotifyConnected", userData.spotifyConnected);
-      formData.append("topArtists", userData.topArtists);
-      if (userData.image) { //checks if image file is provided
-        formData.append("image", userData.image);
-      }
-
       const response = await fetch(`${import.meta.env.VITE_API_URL}/users/${id}`, {
         method: "PUT",
-        body: formData
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(userData),
       });
 
       if (!response.ok) {
@@ -807,16 +795,7 @@ async function updateUser(id, userData){
 
   } catch(error){
       console.error(`Failed to update user ${userData.id}:`, error); 
-      const existing = students.find(student => student.id === parseInt(id));
-      const updatedUser = {
-        ...existing,
-        ...userData,
-        id: parseInt(id)
-      };
-
-
-      setStudents((prevStudents) => prevStudents.map((student) => student.id === id ? updatedUser : student)); //updates the user in the students state variable even if the fetch fails
-      return userData;
+      return null;
     }
 }
 
@@ -832,8 +811,7 @@ async function deleteUser(id){
     return true;  
   } catch (error) {
     console.error(`Failed to delete user ${id}:`, error); 
-    setStudents(students.filter((student) => student.id !== id));
-    return true;
+    return false;
   }
 }
 
