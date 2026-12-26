@@ -150,6 +150,9 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
 
   }
 
+  
+
+
   /*extracted edit button click handler*/
   function startEditing() {
     setIsEditing(true); /*switches to ediitng mode*/
@@ -168,11 +171,12 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
     setImage(null); /*no new photo has been selected yet -> we don't need to send the API a new photo since it hasnt been altered*/
   }
 
+
   /*extracted delete button click handler*/
   async function handleDelete() {
     try {
       const deleted = await deleteUser(myUser.id); /*deletes user*/
-      if (!updated){
+      if (!deleted){
         alert("Unable to delete your profile.");
         return;
       }
@@ -338,7 +342,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
         <div className="form-submit-row">
           {isViewMode ? (
             <>
-              <button type="button" className="save-changes-btn" onClick={startEditing}>
+              <button key="edit" type="button" className="save-changes-btn" onClick={startEditing}>
                 EDIT PROFILE
               </button>
               <button type="button" className="delete-profile-button" onClick={handleDelete}>
@@ -347,7 +351,8 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
             </>
           ) : (
             <>
-              <button type="submit" className="save-changes-btn">
+              {/*Different keys make React create a new button instead of reusing the old on*/}
+              <button key="save" type="submit" className="save-changes-btn"> 
                 SAVE PROFILE
               </button>
               {isEditing && (
