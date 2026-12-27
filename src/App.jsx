@@ -430,22 +430,10 @@ function Saved({students, savedIDs, toggleSave}){
 //page
 function ProfileView({savedIDs, toggleSave, getUserById, students}){
   const { id } = useParams();
-  const [student, setStudent] = useState(null);
+  const student = students.find((s) => s.id === Number(id)); /*make ProfileView use the same data as Browse (pull from Supabase data) -> pass it students array (based on Supabase), then look the user up*/
   const [isLoading, setIsLoading] = useState(true); 
-
   const isMatched = false; /*PLACEHOLDER UNTIL MUTIAL MATCHING IN HW 7*/
 
-  useEffect(() => {
-    async function loadUser(){
-      const user = await getUserById(id); //waits for promise to resolve
-      console.log("user from API:", user);
-      setStudent(user); //saves the array of users to the students state variable
-      setIsLoading(false); //hides loading screen
-    }
-
-    loadUser();
-
-  }, [id]);
 
 
   if (isLoading) {
@@ -727,7 +715,7 @@ function App() {
 async function getAllUsers(){
   try {
     //pause until the server answers and sends back the data
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/users`);
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/users/profiles`);
     
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
