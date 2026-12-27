@@ -428,13 +428,10 @@ function Saved({students, savedIDs, toggleSave}){
 
 
 //page
-function ProfileView({savedIDs, toggleSave, getUserById, students}){
+function ProfileView({savedIDs, toggleSave, students, isLoading}){
   const { id } = useParams();
   const student = students.find((s) => s.id === Number(id)); /*make ProfileView use the same data as Browse (pull from Supabase data) -> pass it students array (based on Supabase), then look the user up*/
-  const [isLoading, setIsLoading] = useState(true); 
   const isMatched = false; /*PLACEHOLDER UNTIL MUTIAL MATCHING IN HW 7*/
-
-
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -450,6 +447,8 @@ function ProfileView({savedIDs, toggleSave, getUserById, students}){
       </div>
     )
   }
+
+
 
   /*compute shared artists*/
   const me = students.find((s) => (s.id === 1));
@@ -827,8 +826,8 @@ if (isLoading) {
         <ProfileView 
           savedIDs={savedIDs}
           toggleSave={toggleSave}
-          getUserById={getUserById}
           students={students}
+          isLoading={isLoading}
             />
           } 
         />
