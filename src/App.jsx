@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import { Routes, Route, Link, useParams } from 'react-router-dom';
+import { supabase } from "./supabase"; /*import supabase functions*/
+import { useNavigate } from 'react-router-dom';
 
 //delete later
 
@@ -34,8 +36,134 @@ const fallbackStudents = [
 
 //page
 function Landing(){
-  return <h1>FRONT ROW</h1>
+  return (
+    <div>
+      <h1>FRONT ROW</h1>
+      <Link to="/login">Log In</Link>
+    </div>
+  )
 }
+
+function LogIn(){
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const navigate = useNavigate();
+
+  async function handleSubmit(event){
+    event.preventDefault();
+
+    /*check that email is valid*/
+    if (!email.includes('@u.northwestern.edu')){
+      alert('Please enter a valid Northwestern email.')
+      return;
+    }
+
+    /*log in an existing user with an email and password */
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email,
+      password: password,
+    })
+
+    if (error) {
+      console.error("Failed to log in user:", error); 
+      return;
+    } 
+    console.log("Log in successful:", data);
+
+    navigate('/browse'); 
+  }
+
+
+  return (
+    <form onSubmit={handleSubmit} className="login-layout">
+      <div className="login-box">
+        <h2>WELCOME BACK!</h2>
+        <p>Log in with your Northwestern email.</p>
+        <div className="form-fields">
+            <FormField label="Email" value={email} onChange={setEmail} type = "email" required span={6} />
+            <FormField label="Password" value={password} onChange={setPassword} type = "password" required span={6} />
+        </div>
+        <button type="submit" className="login-btn"> 
+            Log In
+        </button>
+        <div className="sign-up-row">
+          <p>Don't have account?
+          <Link to="/signup">Sign up</Link>
+          </p>
+        </div>
+      </div>
+    </form>
+    )
+}
+
+function SignUp(){
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const navigate = useNavigate();
+
+  async function handleSubmit(event){
+    event.preventDefault();
+
+    /*check that email is valid*/
+    if (!email.endsWith('@u.northwestern.edu')){
+      alert('Please enter a valid Northwestern email.')
+      return;
+    }
+    /*check that passwords match*/
+    if (!(password === confirmPassword)){
+      alert('Please ensure your passwords match.')
+      return;
+    }
+
+    /*adds new user to supabase database*/
+    const { data, error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        emailRedirectTo: '/myprofile',
+        data: {
+          first_name: firstName,
+          last_name: lastName,
+        }
+      }
+    })
+
+    if (error) {
+      console.error("Failed to sign up new user:", error); 
+      return;
+    } 
+    console.log("Sign up successful", data);
+
+    navigate('/myprofile'); 
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="signup-layout">
+      <div className="signup-box">
+        <h2>WELCOME!</h2>
+        <p>Sign up with your Northwestern email.</p>
+        <div className="form-fields">
+          <FormField label="First Name" value={firstName} onChange={setFirstName} required span={6} />
+          <FormField label="Last Name" value={lastName} onChange={setLastName} required span={6} />
+          <FormField label="Email" value={email} onChange={setEmail} type = "email" required span={6} />
+          <FormField label="Password" value={password} onChange={setPassword} type = "password" required span={6} />
+          <FormField label="Confirm Password" value={confirmPassword} onChange={setConfirmPassword} type = "password" required span={6} />
+        </div>
+        <button type="submit" className="signup-btn"> 
+           Sign Up
+        </button>
+      </div>
+    </form>
+  )
+}
+
+
+
 
 
 function LoadingScreen(){
@@ -57,7 +185,7 @@ function InfoField({ label, value, fallback = "", span = 2 }) {
   );
 }
 /*renders an editable input box for edit/crete mode*/
-/*span is a custom prop to control how many columns wide a field stretches inside the 6-column  grid*/
+/*span is a custom prop to control how many columns wide a field stretches inside the a 6-column grid*/
 function FormField({ label, value, onChange, type = "text", required = false, span = 2, min, max }) {
   return (
     <div className={`info-field span-${span}`}>
@@ -99,7 +227,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
 
   /*for editing the info fields (for the form)*/
   async function handleSubmit(event){
-    event.preventDefault();
+    event.preventDefault(); /*stops a web browser from executing the default action normally triggered by an event*/
     /*myUser.firstName holds your old saved profile data from the server, 
     while the firstName state variable holds what you are currently typing 
     into the form input.*/
@@ -726,7 +854,6 @@ async function getAllUsers(){
 
   } catch (error) {
     console.error("Failed to fetch users:", error); //runs if wi-fi fails or if we threw an error above
-    return fallbackStudents; // displays hardcoded studnets if fetch fails
   }
 }
 
@@ -822,6 +949,12 @@ if (isLoading) {
     {/* Routes */}
     <Routes>
       <Route path="/" element={<Landing />} />
+
+      <Route path="/login" element={<LogIn/>} />
+
+      <Route path="/signup" element={<SignUp/>} />
+
+
       <Route path="/profileView/:id" element={
         <ProfileView 
           savedIDs={savedIDs}
