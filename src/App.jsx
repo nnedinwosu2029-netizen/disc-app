@@ -54,12 +54,12 @@ function LogIn(){
     event.preventDefault();
 
     /*check that email is valid*/
-    if (!email.includes('@u.northwestern.edu')){
+    if (!email.endsWith('@u.northwestern.edu')){
       alert('Please enter a valid Northwestern email.')
       return;
     }
 
-    /*log in an existing user with an email and password */
+    /*log in an existing user with an email and password -> creates a session*/
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email,
       password: password,
@@ -67,6 +67,7 @@ function LogIn(){
 
     if (error) {
       console.error("Failed to log in user:", error); 
+      alert(error.message);
       return;
     } 
     console.log("Log in successful:", data);
@@ -104,7 +105,7 @@ function SignUp(){
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const navigate = useNavigate();
+
 
   async function handleSubmit(event){
     event.preventDefault();
@@ -120,12 +121,13 @@ function SignUp(){
       return;
     }
 
-    /*adds new user to supabase database*/
+    /*adds new user to supabase database -> creates a session*/
+    /*window.location.origin is the first part of whatever site you're on:*/
     const { data, error } = await supabase.auth.signUp({
       email: email,
       password: password,
       options: {
-        emailRedirectTo: '/myprofile',
+        emailRedirectTo: `${window.location.origin}/myprofile`, 
         data: {
           first_name: firstName,
           last_name: lastName,
@@ -135,11 +137,11 @@ function SignUp(){
 
     if (error) {
       console.error("Failed to sign up new user:", error); 
+      alert(error.message);
       return;
     } 
     console.log("Sign up successful", data);
-
-    navigate('/myprofile'); 
+    alert('Check your email to confirm your account.');
   }
 
   return (
@@ -815,16 +817,27 @@ function App() {
 
   //call async fetch function inside useEffect
   useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      console.log(event, session)
+      setTimeout(async() => { //wait a tick so supabase calls don't freeze
+      if (session){
+          setIsLoading(true);
+          loadAllUsers();
+    } else {
+          setStudents([])
+          setIsLoading(false); //hides loading screen
+      }
+      }, 0);
+    });
+    return () => data.subscription.unsubscribe(); //stop listneing when App is removed
+  }, []);
+
     async function loadAllUsers(){
       const users = await getAllUsers(); //waits for promise to resolve
       console.log("users from API:", users);
       setStudents(users); //saves the array of users to the students state variable
       setIsLoading(false); //hides loading screen
     }
-
-    loadAllUsers();
-
-  }, []); //only run upon initial render
 
   // function to toggle the saved state of a student ID (heart button)
   function toggleSave(id){
@@ -841,8 +854,15 @@ function App() {
   // grabs users from the database and sets them to the students state variable
 async function getAllUsers(){
   try {
+    const {data: {session}} = await supabase.auth.getSession(); // read the current login (null if logged out)
+    if (!session) return []; // logged out, so no users to show
+
+
+
     //pause until the server answers and sends back the data
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/users/profiles`);
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/users/profiles`, {
+      headers: {Authorization: `Bearer ${session.access_token}`}, //send th etoken so the API knows you're logged in
+    });
     
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
