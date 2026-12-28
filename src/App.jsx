@@ -272,7 +272,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
         const created = await createUser(userData);
         console.log("created new user:", created);
         if (!created){
-          alert("Unable to create your profile.")
+          alert("Unable to create your profile. Are you logged in?");
           return; // keeps the form open with your typing
         }
         setMyUser(created);
@@ -870,11 +870,9 @@ async function getAllUsers(){
     const {data: {session}} = await supabase.auth.getSession(); // read the current login (null if logged out)
     if (!session) return []; // logged out, so no users to show
 
-
-
     //pause until the server answers and sends back the data
     const response = await fetch(`${import.meta.env.VITE_API_URL}/users/profiles`, {
-      headers: {Authorization: `Bearer ${session.access_token}`}, //send th etoken so the API knows you're logged in
+      headers: {Authorization: `Bearer ${session.access_token}`}, //send the token so the API knows you're logged in
     });
     
     if (!response.ok) {
@@ -910,10 +908,14 @@ async function getUserById(id){
 
 async function createUser(userData){
   try {
+      const {data: {session}} = await supabase.auth.getSession(); // read the current login (null if logged out)
+      if (!session) return null; // logged out, so return nothing (no user object)
+
+
       /*send data to an API*/
       const response = await fetch(`${import.meta.env.VITE_API_URL}/users`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" }, /*tells the API the body (data) is JSON*/
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}`}, /*tells the API the body (data) is JSON*/
         body: JSON.stringify(userData), /*turns your object into the JSON text that goes over the network*/
       });
 
@@ -965,6 +967,11 @@ async function deleteUser(id){
     console.error(`Failed to delete user ${id}:`, error); 
     return false;
   }
+}
+
+
+async function saveUser(id){
+
 }
 
 
