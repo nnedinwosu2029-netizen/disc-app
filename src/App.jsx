@@ -86,7 +86,7 @@ function LogIn(){
             <FormField label="Password" value={password} onChange={setPassword} type = "password" required span={6} />
         </div>
         <button type="submit" className="login-btn"> 
-            Log In
+            LOG IN
         </button>
         <div className="sign-up-row">
           <p>Don't have account?
@@ -157,7 +157,7 @@ function SignUp(){
           <FormField label="Confirm Password" value={confirmPassword} onChange={setConfirmPassword} type = "password" required span={6} />
         </div>
         <button type="submit" className="signup-btn"> 
-           Sign Up
+           SIGN UP
         </button>
       </div>
     </form>
@@ -738,7 +738,17 @@ function Card({id, firstName, lastName, major, graduationYear, profilePicture, t
 }
 
 
-function Browse({students, savedIDs, sortBy, setSortBy, toggleSave}) {
+function Browse({students, savedIDs, sortBy, setSortBy, toggleSave, isLoggedIn}) {
+  if (!isLoggedIn){
+    return (
+      <div className="empty-saved">
+        <p>Please log in.</p>
+        <Link to="/login" className="browseBtn">
+          LOG IN
+        </Link>
+      </div>
+    )
+  }
   return (
     <>
       <div className="layout">
@@ -805,6 +815,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
   /*const [myUser, setMyUser] = useState(fallbackStudents[0]);*/
   const [myUser, setMyUser] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   // effects
   useEffect(() => {
@@ -817,14 +828,16 @@ function App() {
 
   //call async fetch function inside useEffect
   useEffect(() => {
+    // listen for login changes; session = current login info, or null if logged out
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       console.log(event, session)
       setTimeout(async() => { //wait a tick so supabase calls don't freeze
+      setIsLoggedIn(!!session) //!!session turns a session into true and null into false
       if (session){
-          setIsLoading(true);
-          loadAllUsers();
+          setIsLoading(true); //show loaidng screen
+          loadAllUsers(); // fetch users (it turns loading off)
     } else {
-          setStudents([])
+          setStudents([]); // logged out: clear users
           setIsLoading(false); //hides loading screen
       }
       }, 0);
@@ -991,6 +1004,7 @@ if (isLoading) {
           sortBy={sortBy}
           setSortBy={setSortBy}
           toggleSave={toggleSave} 
+          isLoggedIn={isLoggedIn}
           />
         } 
       />
