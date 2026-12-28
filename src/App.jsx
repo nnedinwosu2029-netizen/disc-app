@@ -832,37 +832,101 @@ function App() {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       console.log(event, session)
       setTimeout(async() => { //wait a tick so supabase calls don't freeze
-      setIsLoggedIn(!!session) //!!session turns a session into true and null into false
-      if (session){
+        setIsLoggedIn(!!session) //!!session turns a session into true and null into false
+        if (session){
           setIsLoading(true); //show loaidng screen
+          setSavedIDs(await getSaves()); //get saved users
           loadAllUsers(); // fetch users (it turns loading off)
-    } else {
+        } 
+        else {
           setStudents([]); // logged out: clear users
+          setSavedIDs([]); // no saved users
           setIsLoading(false); //hides loading screen
-      }
+        }
       }, 0);
     });
     return () => data.subscription.unsubscribe(); //stop listneing when App is removed
   }, []);
 
-    async function loadAllUsers(){
-      const users = await getAllUsers(); //waits for promise to resolve
-      console.log("users from API:", users);
-      setStudents(users); //saves the array of users to the students state variable
-      setIsLoading(false); //hides loading screen
-    }
+  async function loadAllUsers(){
+    const users = await getAllUsers(); //waits for promise to resolve
+    console.log("users from API:", users);
+    setStudents(users); //saves the array of users to the students state variable
+    setIsLoading(false); //hides loading screen
+  }
 
   // function to toggle the saved state of a student ID (heart button)
-  function toggleSave(id){
-    // check if the ID is already saved
-        if (savedIDs.includes(id)){
-          // if the ID is already saved, remove it from the savedIDs array
-          setSavedIDs(savedIDs.filter((savedId) => savedId !== id));     
-        } else {
-          // if the ID is not already saved, add it to the savedIDs array
-          setSavedIDs([...savedIDs, id]);
-        }   
+  async function toggleSave(id){
+    const {data: {session}} = await supabase.auth.getSession(); // read the current login (null if logged out)
+    if (!session){
+      alert("Please log in to save profiles.");
+      return null; // logged out, so cannot save user
+    }
+
+    // if the ID is already saved, remove it from database and savedIDs array.
+    if (savedIDs.includes(id)){  
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/saves/${id}`, {
+          method: "DELETE",
+          headers: {Authorization: `Bearer ${session.access_token}`}, //send the token so the API knows you're logged in
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+        }
+        setSavedIDs(savedIDs.filter((savedId) => savedId !== id)); 
+      } catch (error) {
+          console.error("Failed to unsave user:", error);
       }
+
+    // if the ID is not already saved, add it to the database and savedIDs array.
+  } else {
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/saves/${id}`, {
+          method: "POST",
+          headers: {Authorization: `Bearer ${session.access_token}`},
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        setSavedIDs([...savedIDs, id]);
+    } catch (error) {
+        console.error("Failed to save user:", error);
+      }  
+    }
+  }
+
+  async function getSaves(){
+    const {data: {session}} = await supabase.auth.getSession(); // read the current login (null if logged out)
+    if (!session) return []; // logged out, so cannot save user
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/saves`, {
+        method: "GET",
+        headers: {Authorization: `Bearer ${session.access_token}`}, //send the token so the API knows you're logged in
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+      }
+      const savedUsers = await response.json();
+      return savedUsers; 
+    }  
+    catch (error) {
+      console.error("Failed to fetch saved users:", error);
+      return [];
+    }
+  }
+
+
+
+  
+
+
+
+
+
+
+
+    
+    
 
   // grabs users from the database and sets them to the students state variable
 async function getAllUsers(){
