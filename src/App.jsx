@@ -1031,7 +1031,6 @@ async function createUser(userData){
       const {data: {session}} = await supabase.auth.getSession(); // read the current login (null if logged out)
       if (!session) return null; // logged out, so return nothing (no user object)
 
-
       /*send data to an API*/
       const response = await fetch(`${import.meta.env.VITE_API_URL}/users`, {
         method: "POST",
@@ -1054,18 +1053,21 @@ async function createUser(userData){
 
 async function updateUser(id, userData){
   try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/users/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(userData),
-      });
+    const {data: {session}} = await supabase.auth.getSession(); // read the current login (null if logged out)
+    if (!session) return null; // logged out, so return nothing (no user object)
+      
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/users/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}`},
+      body: JSON.stringify(userData),
+    });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`); 
-      }
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`); 
+    }
 
-      const updatedUser = await response.json();
-      return updatedUser;  
+    const updatedUser = await response.json();
+    return updatedUser;  
 
   } catch(error){
       console.error(`Failed to update user ${userData.id}:`, error); 
