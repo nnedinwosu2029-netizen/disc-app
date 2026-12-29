@@ -569,7 +569,7 @@ function Saved({students, savedIDs, matchedIDs, toggleSave}){
 
 
 //page
-function ProfileView({savedIDs, toggleSave, students, isLoading, matchedIDs}){
+function ProfileView({savedIDs, toggleSave, students, isLoading, matchedIDs, myUser}){
   const { id } = useParams();
   const student = students.find((s) => s.id === Number(id)); /*make ProfileView use the same data as Browse (pull from Supabase data) -> pass it students array (based on Supabase), then look the user up*/
   const isMatched = matchedIDs.includes(Number(id)); 
@@ -592,8 +592,7 @@ function ProfileView({savedIDs, toggleSave, students, isLoading, matchedIDs}){
 
 
   /*compute shared artists*/
-  const me = students.find((s) => (s.id === 1));
-  const sharedArtists = me?.topArtists?.filter((a) => student.topArtists?.includes(a)) ?? [];
+  const sharedArtists = myUser.topArtists?.filter((a) => student.topArtists?.includes(a)) ?? [];
 
   return (
     <div className="profile-layout">
@@ -755,15 +754,50 @@ function Card({id, firstName, lastName, email, major, graduationYear, profilePic
 }
 
 
-function Browse({students, savedIDs, sortBy, setSortBy, toggleSave, isLoggedIn}) {
-  const [search, setSearch] = useState("");
+function Browse({students, savedIDs, toggleSave, isLoggedIn, myUser}) {
+  const [search, setSearch] = useState(""); // text typed in the search box
+  const [filterBy, setFilterBy] = useState(""); //category picked: school, major, etc.
+  const [filterValue, setFilterValue] = useState(""); //option picked within the category: McCormick, Biology, etc.
+
+  // counts how many top artists this student shares with myUser
+  function sharedCount(student){
+    if (!student.topArtists || !myUser?.topArtists){
+      return 0;
+    }
+    const sharedArtists = myUser.topArtists.filter((artist) => (
+      student.topArtists.includes(artist)
+      ));
+
+    return sharedArtists.length;
+  }
+
+  // filter to get everyone except myUser
+  const others = students.filter((student) => (student.id !== myUser?.id));
+  // lowercase so search ignores capitals
   const query = search.toLowerCase();
-  const results = students.filter((student) => (
-    student.firstName.toLowerCase().includes(query) ||
-    student.lastName.toLowerCase().includes(query) ||
-    student.major?.toLowerCase().includes(query) ||
-    student.topArtists?.some((artist) => artist.toLowerCase().includes(query))
-  ));
+  
+  const results = others.filter((student) => {
+    // students whose name, major, or artists match the search
+    const matchesSearch =
+      student.firstName.toLowerCase().includes(query) ||
+      student.lastName.toLowerCase().includes(query) ||
+      student.major?.toLowerCase().includes(query) ||
+      student.topArtists?.some((artist) => artist.toLowerCase().includes(query))
+    // students whose valeu macthes the specified filter
+    const matchesFilter = filterValue === "" || filterValue === String(student[filterBy]);
+
+    return matchesSearch && matchesFilter;
+});
+
+
+  // default results is recommended (sort by most shared artists), otherwise show whatever is given by search and filters
+  const shownUsers = filterBy === ""
+    ? [...results].sort((a,b) => sharedCount(b) - sharedCount(a))
+    : results;
+
+  // dropdown choices: get each student's filterBy value, drop empty ones, remove duplicates (Set), turn back into an array (...), then sort alphabetically.
+  const options = [... new Set(others.map ((s) => s[filterBy]).filter(Boolean))].sort();
+
 
   if (!isLoggedIn){
     return (
@@ -784,26 +818,34 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave, isLoggedIn})
         <label htmlFor="search">Search</label>
         {/* update search state with the input's text on every keystroke, which re-filters the list */}
         <input id="search" value={search} onChange={(event) => setSearch(event.target.value)} type="search"></input>
-        <label htmlFor="sort">Sort</label>
-        <select id="sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-          <option value="Recommended">Recommended</option> {/*based on how many top artists you share*/}
-          <option value="Major">Major</option>
-          <option value="Year">Year</option>
-          <option value="Age">Age</option>
-          <option value="School">School</option>
+        <label htmlFor="sort">Filter</label>
+        <select id="sort" value={filterBy} onChange={(event) => {setFilterBy(event.target.value); setFilterValue("");}}>
+          <option value="">Recommended</option> {/*based on how many top artists you share*/}
+          <option value="major">Major</option>
+          <option value="graduationYear">Year</option>
+          <option value="age">Age</option>
+          <option value="school">School</option>
         </select>
+        {filterBy && (
+          <select value={filterValue} onChange={(event) => setFilterValue(event.target.value)}>
+          <option value="">All</option>
+          {(options.map ((optionValue) => 
+            <option key={optionValue} value={optionValue}>{optionValue}</option>
+          ))}
+          </select>
+        )}
         </aside>
 
         <main className="body"> 
           <section className="rec-section" aria-labelledby="rec-heading">
-          <h2 id="rec-heading">{sortBy === "Recommended" ? "RECOMMENDED FOR YOU" : "RESULTS"}</h2>
+          <h2 id="rec-heading">{filterBy === "" ? "RECOMMENDED FOR YOU" : "RESULTS"}</h2>
 
             <p>
-              {sortBy === "Recommended" ? "Ranked by shared top artists" : `Filtered by ${sortBy.toLowerCase()}`}
+              {filterBy === "" && "Ranked by shared top artists"}
             </p>
             
             <div className="card-grid">
-              {results.map((student) => (
+              {shownUsers.map((student) => (
                 <Card
                 key={student.id}
                 id={student.id}
@@ -838,7 +880,6 @@ function App() {
   const [students, setStudents] = useState([]); //start with an empty array so .map() dosen't crash while waiting for the fetch to finish
   const [savedIDs, setSavedIDs] = useState([]);
   const [matchedIDs, setMatchedIDs] = useState([]);
-  const [sortBy, setSortBy] = useState("Recommended");
   const [isLoading, setIsLoading] = useState(true);
   /*const [myUser, setMyUser] = useState(fallbackStudents[0]);*/
   const [myUser, setMyUser] = useState(null);
@@ -852,9 +893,6 @@ function App() {
     console.log("savedIDS updated:", savedIDs);
   }, [savedIDs]);
 
-  useEffect(() => {
-    console.log("now filter by:", sortBy);
-  }, [sortBy]);
 
   //call async fetch function inside useEffect
   useEffect(() => {
@@ -1134,6 +1172,7 @@ if (isLoading) {
           toggleSave={toggleSave}
           students={students}
           isLoading={isLoading}
+          myUser={myUser}
             />
           } 
         />
@@ -1141,10 +1180,9 @@ if (isLoading) {
         <Browse 
           savedIDs={savedIDs}
           students={students}
-          sortBy={sortBy}
-          setSortBy={setSortBy}
           toggleSave={toggleSave} 
           isLoggedIn={isLoggedIn}
+          myUser={myUser}
           />
         } 
       />
