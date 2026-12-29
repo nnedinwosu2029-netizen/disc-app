@@ -1,0 +1,32 @@
+FRONT ROW - WHAT'S LEFT
+
+Fix before deploying
+[ ] Test the filters, then commit
+[ ] ProfileView: stop using user 1 as "me" (pass it myUser)
+[ ] Concert card: fix "undefined Tour" (sharedArtist isn't in the real data)
+[ ] Remove or finish dead buttons/links: Connect Spotify, About, Privacy, Help
+[ ] Add requireLogin to GET /users and GET /users/:id
+[ ] Remove min-width: 1440px from body and check smaller windows
+
+Assignment 7
+[ ] Make the hw-7 branch in both folders
+[ ] useContext: AuthContext, navbar with Log In / Sign Up or Logout
+[ ] Redirect logged-out users from protected pages
+[ ] Organize the API into config, controllers, middleware, routers
+[ ] Deploy the API on Render (add .env values in Render's settings)
+[ ] Set VITE_API_URL to the Render address, then deploy React on Firebase
+[ ] Supabase: set Site URL and Redirect URLs to the Firebase address
+[ ] Decide on confirmation email: custom SMTP, or turn it off for the demo
+[ ] Test the live site in a private window
+
+Application (due Sunday, Jan 3)
+[ ] READMEs (list Spotify and Ticketmaster under "Planned")
+[ ] Merge branches
+[ ] Write application answers and submit
+
+Later (optional)
+[ ] Top artists input on My Profile
+[ ] Hide email/Instagram in the API until a mutual match
+[ ] ui effects
+[ ] designing logo
+[ ] spotify + ticketmaster api

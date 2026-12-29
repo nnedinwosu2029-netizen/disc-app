@@ -2,17 +2,15 @@ import { useState, useEffect } from 'react'
 import './App.css'
 import { Routes, Route, Link, useParams, useLocation } from 'react-router-dom';
 import { supabase } from "./supabase"; /*import supabase functions*/
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom'; /*allows buttons to navigate to different page*/
+
+
 
 //delete later
 
-//actually implement search and filter!
-//landing page
 
 
-//more ui effects
-//designing logo
-//spotify + ticketmaster api
+
 
 
 /*image: the raw File object you select on your computer and send to the server inside FormData. */
