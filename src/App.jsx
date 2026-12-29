@@ -515,7 +515,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
 
 
 //page
-function Saved({students, savedIDs, toggleSave}){
+function Saved({students, savedIDs, matchedIDs, toggleSave}){
 
   const savedIDSet = new Set(savedIDs); //makes lookups instantaneous
   const savedStudents = students.filter((student) => savedIDSet.has(student.id));
@@ -549,6 +549,7 @@ function Saved({students, savedIDs, toggleSave}){
               profilePicture={student.profilePicture}
               topArtists={student.topArtists}
               isSaved={true}
+              isMatched={matchedIDs.includes(Number(student.id))}
               onToggle={() => toggleSave(student.id)}
               />
               ))}
@@ -561,10 +562,10 @@ function Saved({students, savedIDs, toggleSave}){
 
 
 //page
-function ProfileView({savedIDs, toggleSave, students, isLoading}){
+function ProfileView({savedIDs, toggleSave, students, isLoading, matchedIDs}){
   const { id } = useParams();
   const student = students.find((s) => s.id === Number(id)); /*make ProfileView use the same data as Browse (pull from Supabase data) -> pass it students array (based on Supabase), then look the user up*/
-  const isMatched = false; /*PLACEHOLDER UNTIL MUTIAL MATCHING IN HW 7*/
+  const isMatched = matchedIDs.includes(Number(id)); 
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -687,7 +688,8 @@ function Footer(){
   )
 }
 
-function Card({id, firstName, lastName, major, graduationYear, profilePicture, topArtists, isSaved, onToggle, variant="browse"}) {
+function Card({id, firstName, lastName, email, major, graduationYear, profilePicture, topArtists, isSaved, isMatched, onToggle, variant="browse"}) {
+
 
   return (
     <article className={variant === "saved" ? "saved-card" : "card"}>
@@ -713,8 +715,13 @@ function Card({id, firstName, lastName, major, graduationYear, profilePicture, t
         <div className="card-bottom">
           {variant === "saved" ? (
             <div className="saved-actions">
-              {/*<button type="button" className="contact-btn">CONTACT</button>
-              <button type="button" className="match-btn">CONCERT MATCH</button> */}
+              {isMatched && ( 
+                <div>
+                  <a className="contact-btn" href={`mailto:${email}`}>CONTACT</a>
+                  {/*<Link to="/concerts" className="match-btn">CONCERT MATCH</Link>*/}
+                </div>
+                )
+              }
               <button 
                 type="button" 
                 className="heart-button" 
@@ -814,6 +821,7 @@ function App() {
   // state variables
   const [students, setStudents] = useState([]); //start with an empty array so .map() dosen't crash while waiting for the fetch to finish
   const [savedIDs, setSavedIDs] = useState([]);
+  const [matchedIDs, setMatchedIDs] = useState([]);
   const [sortBy, setSortBy] = useState("Recommended");
   const [isLoading, setIsLoading] = useState(true);
   /*const [myUser, setMyUser] = useState(fallbackStudents[0]);*/
@@ -839,11 +847,13 @@ function App() {
         if (session){
           setIsLoading(true); //show loaidng screen
           setSavedIDs(await getSaves()); //get saved users
+          setMatchedIDs(await getMatches()); //get matched users
           loadAllUsers(); // fetch users (it turns loading off)
         } 
         else {
           setStudents([]); // logged out: clear users
-          setSavedIDs([]); // no saved users
+          setSavedIDs([]); // clear saved users
+          setMatchedIDS([]); // clear matched users
           setIsLoading(false); //hides loading screen
         }
       }, 0);
@@ -909,11 +919,31 @@ function App() {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
       }
-      const savedUsers = await response.json();
-      return savedUsers; 
+      const saves = await response.json();
+      return saves; 
     }  
     catch (error) {
       console.error("Failed to fetch saved users:", error);
+      return [];
+    }
+  }
+
+  async function getMatches(){
+    const {data: {session}} = await supabase.auth.getSession(); // read the current login (null if logged out)
+    if (!session) return []; // logged out, so cannot save user
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/matches`, {
+        method: "GET",
+        headers: {Authorization: `Bearer ${session.access_token}`}, //send the token so the API knows you're logged in
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+      }
+      const matches = await response.json();
+      return matches; 
+    }  
+    catch (error) {
+      console.error("Failed to fetch matches:", error);
       return [];
     }
   }
@@ -1066,6 +1096,7 @@ if (isLoading) {
       <Route path="/profileView/:id" element={
         <ProfileView 
           savedIDs={savedIDs}
+          matchedIDs={matchedIDs}
           toggleSave={toggleSave}
           students={students}
           isLoading={isLoading}
@@ -1088,6 +1119,7 @@ if (isLoading) {
         <Saved 
           students={students}
           savedIDs={savedIDs}
+          matchedIDs={matchedIDs}
           toggleSave={toggleSave} 
           />
         } 
