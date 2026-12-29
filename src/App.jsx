@@ -551,7 +551,6 @@ function Saved({students, savedIDs, matchedIDs, toggleSave}){
               firstName={student.firstName}
               lastName={student.lastName}
               email={student.email}
-              bio={student.bio}
               major={student.major}
               graduationYear={student.graduationYear}
               profilePicture={student.profilePicture}
@@ -757,6 +756,15 @@ function Card({id, firstName, lastName, email, major, graduationYear, profilePic
 
 
 function Browse({students, savedIDs, sortBy, setSortBy, toggleSave, isLoggedIn}) {
+  const [search, setSearch] = useState("");
+  const query = search.toLowerCase();
+  const results = students.filter((student) => (
+    student.firstName.toLowerCase().includes(query) ||
+    student.lastName.toLowerCase().includes(query) ||
+    student.major?.toLowerCase().includes(query) ||
+    student.topArtists?.some((artist) => artist.toLowerCase().includes(query))
+  ));
+
   if (!isLoggedIn){
     return (
       <div className="empty-saved">
@@ -767,13 +775,15 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave, isLoggedIn})
       </div>
     )
   }
+
   return (
     <>
       <div className="layout">
         <aside className="filter-box" aria-label="Filters">
         <h2 className="filter-box-title">FILTERS</h2>
         <label htmlFor="search">Search</label>
-        <input id="search" type="search"></input>
+        {/* update search state with the input's text on every keystroke, which re-filters the list */}
+        <input id="search" value={search} onChange={(event) => setSearch(event.target.value)} type="search"></input>
         <label htmlFor="sort">Sort</label>
         <select id="sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
           <option value="Recommended">Recommended</option> {/*based on how many top artists you share*/}
@@ -793,15 +803,13 @@ function Browse({students, savedIDs, sortBy, setSortBy, toggleSave, isLoggedIn})
             </p>
             
             <div className="card-grid">
-              {students.map((student) => (
+              {results.map((student) => (
                 <Card
                 key={student.id}
                 id={student.id}
                 variant="browse"
                 firstName={student.firstName}
                 lastName={student.lastName}
-                email={student.email}
-                bio={student.bio}
                 major={student.major}
                 graduationYear={student.graduationYear}
                 profilePicture={student.profilePicture}
