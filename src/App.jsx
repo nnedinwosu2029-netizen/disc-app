@@ -40,11 +40,15 @@ const fallbackStudents = [
 //page
 function Landing(){
   return (
-    <div>
+    <div className="landing-layout">
       <h1>FRONT ROW</h1>
-      <Link to="/login">Log In</Link>
+        <p>
+          Get closer to your crowd. Your top artists, matched with<br />
+          Northwestern students who love them to.
+        </p>
+      <Link to="/login" className="landing-btn">ENCORE</Link>
     </div>
-  )
+  );
 }
 
 function LogIn(){
@@ -833,7 +837,7 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const { pathname } = useLocation(); // current path, e.g. "/login"
-  const hideNavBar = pathname === "/login" || pathname === "/signup";
+  const hideNavBar = pathname === "/login" || pathname === "/signup" || pathname === "/";
 
   // effects
   useEffect(() => {

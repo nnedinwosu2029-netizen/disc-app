@@ -752,9 +752,72 @@ body { /*bodyas defined in html -> change name*/
   margin-top: 2.5rem;
 }
 
+.login-btn:hover, .signup-btn:hover{
+  opacity: 0.9;
+}
+
 .sign-up-row {
   margin-top: 1.5rem;
   text-align: center;
 }
 
+.login-box, .signup-box {
+  animation: fadeIn 0.8s ease both;
+}
+
+/*landing page*/
+.landing-layout h1,
+.landing-layout p {
+  margin: 0.5rem;
+}
+
+.landing-layout h1{
+  font-size: 110px;
+}
+
+.landing-layout p {
+  font-size: 30px;
+  font-style: italic;
+}
+
+.landing-layout {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding: 32px;
+  text-align: center;
+}
+
+.landing-btn {
+  display: inline-block; /*makes an element sit inline like text*/
+  text-decoration: none; /*remove the default link underline*/
+  background-color: #4E2A84;
+  border: none;
+  color: #FFFFFF;
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  font-weight: bold;
+  margin-top: 2.5rem;
+  margin-top: 2.5rem;
+}
+
+
+
+.landing-btn:hover{
+  opacity: 0.9;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.landing-layout > * {
+  animation: fadeIn 1.5s ease both;
+}
+
+.landing-layout p    { animation-delay: 0.6s; }
+.landing-layout .landing-btn { animation-delay: 1.2s; }
 
