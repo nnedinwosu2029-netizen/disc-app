@@ -6,7 +6,10 @@ import { useNavigate } from 'react-router-dom';
 
 //delete later
 
-//actually implement sort and filter!
+//actually implement search and filter!
+//landing page
+
+
 //more ui effects
 //designing logo
 //spotify + ticketmaster api
@@ -949,6 +952,7 @@ async function getAllUsers(){
 
   } catch (error) {
     console.error("Failed to fetch users:", error); //runs if wi-fi fails or if we threw an error above
+    return [];
   }
 }
 
