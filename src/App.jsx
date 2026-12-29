@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import './App.css'
 import { Routes, Route, Link, useParams, useLocation } from 'react-router-dom';
 import { supabase } from "./supabase"; /*import supabase functions*/
 import { useNavigate } from 'react-router-dom'; /*allows buttons to navigate to different page*/
 
+import { AuthContext } from "./AuthContext";
 
 
 //delete later
@@ -590,7 +591,7 @@ function ProfileView({savedIDs, toggleSave, students, isLoading, matchedIDs, myU
 
 
   /*compute shared artists*/
-  const sharedArtists = myUser.topArtists?.filter((a) => student.topArtists?.includes(a)) ?? [];
+  const sharedArtists = myUser?.topArtists?.filter((a) => student.topArtists?.includes(a)) ?? [];
 
   return (
     <div className="profile-layout">
@@ -667,13 +668,24 @@ function ProfileView({savedIDs, toggleSave, students, isLoading, matchedIDs, myU
 
 
 function NavBar(){
+  const { isLoggedIn, logout } = useContext(AuthContext);
   return (
     <header className="site-header">
       <h1 className="logo">FRONT ROW</h1>
       <nav className="nav-bar">
-        <Link to="/browse">BROWSE</Link>
-        <Link to="/saved">SAVED</Link>
-        <Link to="/myprofile">MY PROFILE</Link>
+        {isLoggedIn ? (
+          <>
+            <Link to="/browse">BROWSE</Link>
+            <Link to="/saved">SAVED</Link>
+            <Link to="/myprofile">MY PROFILE</Link>
+            <button type="button" onClick={logout}>LOG OUT</button>
+          </>
+        ) : (
+          <>
+            <Link to="/login">LOG IN</Link>
+            <Link to="/signup">SIGN UP</Link>
+          </>
+        )}   
       </nav>
     </header>
   )
@@ -752,7 +764,7 @@ function Card({id, firstName, lastName, email, major, graduationYear, profilePic
 }
 
 
-function Browse({students, savedIDs, toggleSave, isLoggedIn, myUser}) {
+function Browse({students, savedIDs, toggleSave, myUser}) {
   const [search, setSearch] = useState(""); // text typed in the search box
   const [filterBy, setFilterBy] = useState(""); //category picked: school, major, etc.
   const [filterValue, setFilterValue] = useState(""); //option picked within the category: McCormick, Biology, etc.
@@ -797,16 +809,7 @@ function Browse({students, savedIDs, toggleSave, isLoggedIn, myUser}) {
   const options = [... new Set(others.map ((s) => s[filterBy]).filter(Boolean))].sort();
 
 
-  if (!isLoggedIn){
-    return (
-      <div className="empty-saved">
-        <p>Please log in.</p>
-        <Link to="/login" className="browseBtn">
-          LOG IN
-        </Link>
-      </div>
-    )
-  }
+ 
 
   return (
     <>
@@ -881,7 +884,8 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
   /*const [myUser, setMyUser] = useState(fallbackStudents[0]);*/
   const [myUser, setMyUser] = useState(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { isLoggedIn } = useContext(AuthContext);
+
 
   const { pathname } = useLocation(); // current path, e.g. "/login"
   const hideNavBar = pathname === "/login" || pathname === "/signup" || pathname === "/";
@@ -898,7 +902,6 @@ function App() {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       console.log(event, session)
       setTimeout(async() => { //wait a tick so supabase calls don't freeze
-        setIsLoggedIn(!!session) //!!session turns a session into true and null into false
         if (session){
           setIsLoading(true); //show loaidng screen
           setMyUser(await getMyUser()); //get user data
@@ -1179,7 +1182,6 @@ if (isLoading) {
           savedIDs={savedIDs}
           students={students}
           toggleSave={toggleSave} 
-          isLoggedIn={isLoggedIn}
           myUser={myUser}
           />
         } 
