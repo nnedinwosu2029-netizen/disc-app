@@ -1078,8 +1078,12 @@ async function updateUser(id, userData){
 
 async function deleteUser(id){
   try {
+    const {data: {session}} = await supabase.auth.getSession();
+    if (!session) return false; // logged out, so cannot delete profile
+
     const response = await fetch(`${import.meta.env.VITE_API_URL}/users/${id}`, {
-      method: "DELETE"
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}`},
     }); 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
