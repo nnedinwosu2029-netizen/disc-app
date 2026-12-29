@@ -846,12 +846,14 @@ function App() {
         setIsLoggedIn(!!session) //!!session turns a session into true and null into false
         if (session){
           setIsLoading(true); //show loaidng screen
+          setMyUser(await getMyUser()); //get user data
           setSavedIDs(await getSaves()); //get saved users
           setMatchedIDs(await getMatches()); //get matched users
           loadAllUsers(); // fetch users (it turns loading off)
         } 
         else {
           setStudents([]); // logged out: clear users
+          setMyUser(null); //clear user's data
           setSavedIDs([]); // clear saved users
           setMatchedIDS([]); // clear matched users
           setIsLoading(false); //hides loading screen
@@ -945,6 +947,26 @@ function App() {
     catch (error) {
       console.error("Failed to fetch matches:", error);
       return [];
+    }
+  }
+
+  async function getMyUser(){
+    const {data: {session}} = await supabase.auth.getSession(); // read the current login (null if logged out)
+    if (!session) return null; // logged out, so cannot access use rdata
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/users/myuser`, {
+        method: "GET",
+        headers: {Authorization: `Bearer ${session.access_token}`}, //send the token so the API knows you're logged in
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
+      }
+      const myUser = await response.json();
+      return myUser; 
+    }  
+    catch (error) {
+      console.error("Failed to fetch your profile:", error);
+      return null;
     }
   }
 
@@ -1068,9 +1090,6 @@ async function deleteUser(id){
 }
 
 
-async function saveUser(id){
-
-}
 
 
 if (isLoading) {
