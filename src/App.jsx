@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import './App.css'
-import { Routes, Route, Link, useParams } from 'react-router-dom';
+import { Routes, Route, Link, useParams, useLocation } from 'react-router-dom';
 import { supabase } from "./supabase"; /*import supabase functions*/
 import { useNavigate } from 'react-router-dom';
 
@@ -82,8 +82,10 @@ function LogIn(){
   return (
     <form onSubmit={handleSubmit} className="login-layout">
       <div className="login-box">
-        <h2>WELCOME BACK!</h2>
-        <p>Log in with your Northwestern email.</p>
+        <div className="welcome-text">
+          <h2>WELCOME BACK!</h2>
+          <p>Log in with your Northwestern email.</p>
+        </div>
         <div className="form-fields">
             <FormField label="Email" value={email} onChange={setEmail} type = "email" required span={6} />
             <FormField label="Password" value={password} onChange={setPassword} type = "password" required span={6} />
@@ -92,8 +94,8 @@ function LogIn(){
             LOG IN
         </button>
         <div className="sign-up-row">
-          <p>Don't have account?
-          <Link to="/signup">Sign up</Link>
+          <p>Don't have account?{" "}
+            <Link to="/signup">Sign up</Link>
           </p>
         </div>
       </div>
@@ -150,8 +152,10 @@ function SignUp(){
   return (
     <form onSubmit={handleSubmit} className="signup-layout">
       <div className="signup-box">
-        <h2>WELCOME!</h2>
-        <p>Sign up with your Northwestern email.</p>
+        <div className="welcome-text">
+          <h2>WELCOME!</h2>
+          <p>Sign up with your Northwestern email.</p>
+        </div>
         <div className="form-fields">
           <FormField label="First Name" value={firstName} onChange={setFirstName} required span={6} />
           <FormField label="Last Name" value={lastName} onChange={setLastName} required span={6} />
@@ -828,6 +832,9 @@ function App() {
   const [myUser, setMyUser] = useState(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
+  const { pathname } = useLocation(); // current path, e.g. "/login"
+  const hideNavBar = pathname === "/login" || pathname === "/signup";
+
   // effects
   useEffect(() => {
     console.log("savedIDS updated:", savedIDs);
@@ -855,7 +862,7 @@ function App() {
           setStudents([]); // logged out: clear users
           setMyUser(null); //clear user's data
           setSavedIDs([]); // clear saved users
-          setMatchedIDS([]); // clear matched users
+          setMatchedIDs([]); // clear matched users
           setIsLoading(false); //hides loading screen
         }
       }, 0);
@@ -971,16 +978,6 @@ function App() {
   }
 
 
-
-  
-
-
-
-
-
-
-
-    
     
 
   // grabs users from the database and sets them to the students state variable
@@ -1105,7 +1102,7 @@ if (isLoading) {
   return (
     <>
      {/* Navigation */}
-     <NavBar />
+     {!hideNavBar && <NavBar />}
      
 
     <div className="page-content">

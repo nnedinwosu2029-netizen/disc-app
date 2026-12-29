@@ -43,7 +43,7 @@ body { /*bodyas defined in html -> change name*/
   background-color: #4E2A84;  
   color: #FFFFFF;          
 
-  padding: 30px;                /* Space inside the box around text */
+  padding: 30px; /* Space inside the box around text */
   box-shadow: 0 4px 12px rgba(45, 37, 41, 0.05); 
   
 
@@ -682,6 +682,79 @@ body { /*bodyas defined in html -> change name*/
   font-size: 1.25rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+
+/*log-in/sign-in page*/
+/* center the box on the page */
+.page-content {
+  flex: 1;              /* take all the space the footer doesn't */
+  display: flex;
+  flex-direction: column;
+}
+
+.login-layout, .signup-layout {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px;
+}
+
+/*the card*/
+.login-box, .signup-box {
+  width: 100%;
+  max-width: 500px;
+  padding: 30px;
+  border: 2px solid #4E2A84;
+  border-radius: 10px;
+  background-color: white;
+  text-align: center;
+}
+.welcome-text {
+  color: #1c1630;
+  text-align: left;
+  margin-bottom: 2.5rem;
+}
+
+.welcome-text h2 {
+  font-size: 36px;
+}
+
+
+/*stack the inputs*/
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  text-align: left;
+}
+
+.field-label {
+  font-weight: bold;
+  font-size: 15px;
+}
+
+
+.field-box{
+  background-color: #f8f5f5
+}
+
+.login-btn, .signup-btn {
+  display: inline-block; /*makes an element sit inline like text*/
+  text-decoration: none; /*remove the default link underline*/
+  background-color: #4E2A84;
+  border: none;
+  color: #FFFFFF;
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  font-weight: bold;
+  margin-top: 2.5rem;
+}
+
+.sign-up-row {
+  margin-top: 1.5rem;
+  text-align: center;
 }
 
 
