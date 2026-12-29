@@ -3,9 +3,9 @@ import { AuthContext } from "./AuthContext";
 import { supabase } from "./supabase";
 
 // Keeps track of who's logged in and shares user, isLoggedIn, login and logout with the whole app through AuthContext
+//(holds the data that will be broadcast by AuthContext )
 export function AuthProvider ({ children }){
     const [user, setUser] = useState(undefined); // undefined = checking, null = logged out
-
 
     useEffect(() => {
         // listen for login changes; session = current login info, or null if logged out

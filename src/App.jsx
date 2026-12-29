@@ -3,16 +3,8 @@ import './App.css'
 import { Routes, Route, Link, useParams, useLocation } from 'react-router-dom';
 import { supabase } from "./supabase"; /*import supabase functions*/
 import { useNavigate } from 'react-router-dom'; /*allows buttons to navigate to different page*/
-
 import { AuthContext } from "./AuthContext";
-
-
-//delete later
-
-
-
-
-
+import { ProtectedRoute } from "./ProtectedRoute";
 
 /*image: the raw File object you select on your computer and send to the server inside FormData. */
 /*profilePicture: the hosted image URL string the server sends back to you in the user object the <img> tag can display it.*/
@@ -1167,44 +1159,52 @@ if (isLoading) {
 
 
       <Route path="/profileView/:id" element={
-        <ProfileView 
-          savedIDs={savedIDs}
-          matchedIDs={matchedIDs}
-          toggleSave={toggleSave}
-          students={students}
-          isLoading={isLoading}
-          myUser={myUser}
-            />
+        <ProtectedRoute>
+          <ProfileView 
+            savedIDs={savedIDs}
+            matchedIDs={matchedIDs}
+            toggleSave={toggleSave}
+            students={students}
+            isLoading={isLoading}
+            myUser={myUser}
+          />
+        </ProtectedRoute>
           } 
         />
       <Route path="/browse" element={
-        <Browse 
-          savedIDs={savedIDs}
-          students={students}
-          toggleSave={toggleSave} 
-          myUser={myUser}
+        <ProtectedRoute>
+          <Browse 
+            savedIDs={savedIDs}
+            students={students}
+            toggleSave={toggleSave} 
+            myUser={myUser}
           />
+        </ProtectedRoute>
         } 
       />
 
       <Route path="/saved" element={
-        <Saved 
-          students={students}
-          savedIDs={savedIDs}
-          matchedIDs={matchedIDs}
-          toggleSave={toggleSave} 
+        <ProtectedRoute>
+          <Saved 
+            students={students}
+            savedIDs={savedIDs}
+            matchedIDs={matchedIDs}
+            toggleSave={toggleSave} 
           />
+        </ProtectedRoute>
         } 
       />
 
       <Route path="/myprofile" element={
-        <MyProfile
-          myUser={myUser}
-          setMyUser={setMyUser}
-          createUser={createUser} 
-          updateUser={updateUser}
-          deleteUser={deleteUser}
-        />
+        <ProtectedRoute>
+          <MyProfile
+            myUser={myUser}
+            setMyUser={setMyUser}
+            createUser={createUser} 
+            updateUser={updateUser}
+            deleteUser={deleteUser}
+          />
+        </ProtectedRoute>
         } 
       />
 

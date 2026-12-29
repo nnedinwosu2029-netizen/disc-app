@@ -1,5 +1,5 @@
 import { createContext } from "react";
-export const AuthContext = createContent(null);
+export const AuthContext = createContext(null); /*initilize instance of context object -> an "empty" channel*/
 
 
 
