@@ -16,7 +16,8 @@ html, body {
   flex: 1; /* grows to fill all empty space, pushing the footer to the bottom */
 }
 
-body { /*bodyas defined in html -> change name*/
+body { /*body as defined in html -> change name*/
+  /*min-width: 1440px;  */
   background-color: #FFF8FB;
   color: #1E1530; 
   margin: 0;
@@ -170,7 +171,7 @@ body { /*bodyas defined in html -> change name*/
 .card-grid{
   margin-top: 20px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 0.75rem;
 }
 
@@ -829,4 +830,110 @@ body { /*bodyas defined in html -> change name*/
   text-transform: inherit;
   letter-spacing: inherit;
   cursor: pointer;
+}
+
+
+
+
+
+
+
+
+
+
+/* Tablet & Small Laptop (under 1024px) */
+@media (max-width: 1024px) {
+  .nav-bar {
+    gap: 2rem;
+  }
+
+  .layout {
+    flex-direction: column;
+    padding: 0 1.5rem;
+  }
+
+  .filter-box {
+    width: 100%;
+    margin: 2rem 0 0 0;
+  }
+
+  .body {
+    width: 100%;
+    margin: 1rem 0 0 0;
+    padding: 1rem 0;
+  }
+
+  .edit-profile-layout {
+    flex-direction: column;
+    padding: 2rem;
+    gap: 2rem;
+  }
+
+  .edit-profile-left {
+    width: 100%;
+  }
+
+  .staggered-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .span-1,
+  .span-2,
+  .span-4 {
+    grid-column: span 1;
+  }
+}
+
+/* Mobile (under 640px) */
+@media (max-width: 640px) {
+  .site-header {
+    height: auto;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  .nav-bar {
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .landing-layout h1 {
+    font-size: 3.5rem;
+  }
+
+  .landing-layout p {
+    font-size: 1.25rem;
+  }
+
+  .profile-layout {
+    padding: 1rem;
+  }
+
+  .profile-main-card {
+    padding: 1.5rem;
+  }
+
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .profile-heart {
+    margin-left: 0;
+  }
+
+  .artist-pills {
+    flex-wrap: wrap;
+  }
+
+  .profile-info-grid,
+  .staggered-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-submit-row {
+    flex-direction: column;
+  }
 }

@@ -9,24 +9,6 @@ import { ProtectedRoute } from "./ProtectedRoute";
 /*image: the raw File object you select on your computer and send to the server inside FormData. */
 /*profilePicture: the hosted image URL string the server sends back to you in the user object the <img> tag can display it.*/
 
-const fallbackStudents = [
-  {id: 1, firstName: "Sam", lastName: "Smith", major: "Computer Science", graduationYear: 2024, sharedArtist: "Taylor Swift", profilePicture: "https://randomuser.me/api/portraits/men/1.jpg"},
-  {id: 2, firstName: "Alex", lastName: "Johnson", major: "Biology", graduationYear: 2025, sharedArtist: "Ed Sheeran", profilePicture: "https://randomuser.me/api/portraits/women/2.jpg"},
-  {id: 3, firstName: "Taylor", lastName: "Williams", major: "Mathematics", graduationYear: 2023, sharedArtist: "Adele", profilePicture: "https://randomuser.me/api/portraits/men/3.jpg"},
-  {id: 4, firstName: "Jordan", lastName: "Brown", major: "Physics", graduationYear: 2026, sharedArtist: "Drake", profilePicture: "https://randomuser.me/api/portraits/women/4.jpg"},
-  {id: 5, firstName: "Morgan", lastName: "Davis", major: "Chemistry", graduationYear: 2024, sharedArtist: "Beyoncé", profilePicture: "https://randomuser.me/api/portraits/men/5.jpg"},
-  {id: 6, firstName: "Casey", lastName: "Miller", major: "Engineering", graduationYear: 2025, sharedArtist: "Bruno Mars", profilePicture: "https://randomuser.me/api/portraits/women/6.jpg"},
-  {id: 7, firstName: "Riley", lastName: "Wilson", major: "Economics", graduationYear: 2023, sharedArtist: "Kendrick Lamar", profilePicture: "https://randomuser.me/api/portraits/men/7.jpg"},
-  {id: 8, firstName: "Jamie", lastName: "Moore", major: "Political Science", graduationYear: 2026, sharedArtist: "Billie Eilish", profilePicture: "https://randomuser.me/api/portraits/women/8.jpg"},
-  {id: 9, firstName: "Drew", lastName: "Taylor", major: "History", graduationYear: 2024, sharedArtist: "Post Malone", profilePicture: "https://randomuser.me/api/portraits/men/9.jpg"},
-  {id: 10, firstName: "Avery", lastName: "Anderson", major: "Philosophy", graduationYear: 2025, sharedArtist: "Ariana Grande", profilePicture: "https://randomuser.me/api/portraits/women/10.jpg"}
-];
-
-
-//all the cards should be buttons, when u click it goes to corrpeonsing profile view id
-
-
-
 
 //page
 function Landing(){
@@ -47,7 +29,6 @@ function CheckEmail(){
     <div className="empty-saved">
       <h2>CHECK YOUR EMAIL</h2>
       <p>Click the link we sent you to confirm your account.</p> 
-      <Link to="/login" className="browseBtn">LOG IN</Link>
     </div>
   );
 }
@@ -224,7 +205,7 @@ function FormField({ label, value, onChange, type = "text", required = false, sp
 
 
 //page
-function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
+function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser, setStudents}){
   const [isEditing, setIsEditing] = useState(false); /*toggle between viewing your profile and editing it*/
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -282,6 +263,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
           return; // keeps the form open with your typing
         }
         setMyUser(updated);
+        setStudents((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
         setIsEditing(false);
 
     } else { /*creating new profile (blank slate)*/
@@ -292,6 +274,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
           return; // keeps the form open with your typing
         }
         setMyUser(created);
+        setStudents((prev) => [...prev, created]);
     }
 
   }
@@ -321,12 +304,14 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser}){
   /*extracted delete button click handler*/
   async function handleDelete() {
     try {
-      const deleted = await deleteUser(myUser.id); /*deletes user*/
+      const deletedId = myUser.id;
+      const deleted = await deleteUser(deletedId); /*deletes user*/
       if (!deleted){
         alert("Unable to delete your profile.");
         return;
       }
       setMyUser(null); /*set user to null -> user no longer exists*/
+      setStudents((prev) => prev.filter((s) => (s.id !== deletedId)));
       setFirstName(""); /*clear fields -> clear data from API*/
       setLastName("");
       setEmail("");
@@ -662,9 +647,11 @@ function ProfileView({savedIDs, toggleSave, students, isLoading, matchedIDs, myU
             <h3>CONCERTS YOU MATCH ON</h3>
             <p>
             {isMatched
-              ? `Upcoming show: ${student.sharedArtist} Tour`
+              ? sharedArtists.length > 0
+                ? `Upcoming show: ${sharedArtists[0]} Tour`
+                : "No shared top artists yet, check out their favorite artists above!"
               : "🔒 Locked. Unlocks when you both save each other."}
-          </p>
+            </p>
           </div>
         </div>
     </div>
@@ -890,7 +877,6 @@ function App() {
   const [savedIDs, setSavedIDs] = useState([]);
   const [matchedIDs, setMatchedIDs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  /*const [myUser, setMyUser] = useState(fallbackStudents[0]);*/
   const [myUser, setMyUser] = useState(null);
   const { isLoggedIn } = useContext(AuthContext);
 
@@ -908,20 +894,28 @@ function App() {
   useEffect(() => {
     // listen for login changes; session = current login info, or null if logged out
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      console.log(event, session)
+      if (event === "TOKEN_REFRESHED") return; //no need to re-fetch everything on token refresh
+
       setTimeout(async() => { //wait a tick so supabase calls don't freeze
         if (session){
-          setIsLoading(true); //show loaidng screen
-          setMyUser(await getMyUser()); //get user data
-          setSavedIDs(await getSaves()); //get saved users
-          setMatchedIDs(await getMatches()); //get matched users
-          loadAllUsers(); // fetch users (it turns loading off)
+          setIsLoading(true); //show loading screen
+          const [profile, saves, matches, users] = await Promise.all ([ //waits for promise to resolve
+            getMyUser(), //get user data
+            getSaves(), //get saved users
+            getMatches(), //get matched users
+            getAllUsers(), // fetch users (it turns loading off)
+          ]);
+          setMyUser(profile); 
+          setSavedIDs(saves);
+          setMatchedIDs(matches); 
+          setStudents(users); //saves the array of users to the students state variable
+          setIsLoading(false);
         } 
         else {
-          setStudents([]); // logged out: clear users
           setMyUser(null); //clear user's data
           setSavedIDs([]); // clear saved users
           setMatchedIDs([]); // clear matched users
+          setStudents([]); // logged out: clear users
           setIsLoading(false); //hides loading screen
         }
       }, 0);
@@ -929,12 +923,6 @@ function App() {
     return () => data.subscription.unsubscribe(); //stop listneing when App is removed
   }, []);
 
-  async function loadAllUsers(){
-    const users = await getAllUsers(); //waits for promise to resolve
-    console.log("users from API:", users);
-    setStudents(users); //saves the array of users to the students state variable
-    setIsLoading(false); //hides loading screen
-  }
 
   // function to toggle the saved state of a student ID (heart button)
   async function toggleSave(id){
@@ -1024,6 +1012,9 @@ function App() {
         method: "GET",
         headers: {Authorization: `Bearer ${session.access_token}`}, //send the token so the API knows you're logged in
       });
+      if (response.status === 404) {
+        return null; // expected when user hasn't created their profile yet
+      }
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
       }
@@ -1221,6 +1212,7 @@ if (isLoading) {
             createUser={createUser} 
             updateUser={updateUser}
             deleteUser={deleteUser}
+            setStudents={setStudents}
           />
         </ProtectedRoute>
         } 
