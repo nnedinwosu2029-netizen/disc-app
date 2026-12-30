@@ -70,7 +70,7 @@ function LogIn(){
     } 
     console.log("Log in successful:", data);
 
-    navigate('/browse'); 
+    navigate('/myprofile'); 
   }
 
 
