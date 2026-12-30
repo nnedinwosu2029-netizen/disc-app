@@ -27,7 +27,7 @@ function Landing(){
 function CheckEmail(){
   return (
     <div className="empty-saved">
-      <h2>CHECK YOUR EMAIL</h2>
+      <h1>CHECK YOUR EMAIL</h1>
       <p>Click the link we sent you to confirm your account.</p> 
     </div>
   );
