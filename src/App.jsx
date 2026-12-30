@@ -235,7 +235,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser, setSt
     const userData = {
       firstName,
       lastName, 
-      email,
+      email: user?.email,
       major,
       /*stores as integer instead of text (Postgres rejects "" for an integer column)*/
       graduationYear: graduationYear ? Number(graduationYear) : null,
@@ -443,7 +443,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser, setSt
               <FormField label="Year*" type="number" value={graduationYear} onChange={setGraduationYear} required span={1} min={2025} max={2030} />
               <FormField label="Age" type="number" value={age} onChange={setAge} span={1} min={16} max={99}/>
 
-              <FormField label="Email*" type="email" value={email} onChange={setEmail} required span={4} />
+              <InfoField label="Email" value={user?.email} span={4} />
               <FormField label="Major(s)*" value={major} onChange={setMajor} required span={2} />
               <FormField label="Interests" value={interests} onChange={setInterests} span={4} />
 
