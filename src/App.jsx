@@ -206,6 +206,8 @@ function FormField({ label, value, onChange, type = "text", required = false, sp
 
 //page
 function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser, setStudents}){
+  const { user } = useContext(AuthContext);
+  
   const [isEditing, setIsEditing] = useState(false); /*toggle between viewing your profile and editing it*/
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -329,6 +331,15 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser, setSt
       console.error("Failed to delete user:", error);
     }
   }
+
+  /*prefill name and email after sign up*/
+  useEffect (() => {
+    if (!myUser && user){
+      setFirstName(user.user_metadata?.first_name || "");
+      setLastName(user.user_metadata?.last_name || "");
+      setEmail(user.email || "");
+    }
+  }, [myUser, user]);
 
   /* 
  * Determines which image URL to display in the profile avatar circle:
@@ -892,12 +903,17 @@ function App() {
 
   //call async fetch function inside useEffect
   useEffect(() => {
+    let loadedUserId = null;
     // listen for login changes; session = current login info, or null if logged out
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "TOKEN_REFRESHED") return; //no need to re-fetch everything on token refresh
+      
+      // If this same user is already loaded, don't unmount the page on tab switch
+      if (session && session.user.id === loadedUserId) return;
 
       setTimeout(async() => { //wait a tick so supabase calls don't freeze
         if (session){
+          loadedUserId = session.user.id;
           setIsLoading(true); //show loading screen
           const [profile, saves, matches, users] = await Promise.all ([ //waits for promise to resolve
             getMyUser(), //get user data
@@ -912,6 +928,7 @@ function App() {
           setIsLoading(false);
         } 
         else {
+          loadedUserId = null;
           setMyUser(null); //clear user's data
           setSavedIDs([]); // clear saved users
           setMatchedIDs([]); // clear matched users
@@ -934,6 +951,7 @@ function App() {
 
     // if the ID is already saved, remove it from database and savedIDs array.
     if (savedIDs.includes(id)){  
+      setSavedIDs((prev) => prev.filter((savedID) => savedID !== id)); //update ui immediately
       try {
         const response = await fetch(`${import.meta.env.VITE_API_URL}/saves/${id}`, {
           method: "DELETE",
@@ -942,13 +960,14 @@ function App() {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`); //catches server errors
         }
-        setSavedIDs(savedIDs.filter((savedId) => savedId !== id)); 
       } catch (error) {
           console.error("Failed to unsave user:", error);
+          setSavedIDs((prev) => [...prev, id]); 
       }
 
     // if the ID is not already saved, add it to the database and savedIDs array.
   } else {
+      setSavedIDs((prev) => [...prev, id]); //update ui immediately
       try {
         const response = await fetch(`${import.meta.env.VITE_API_URL}/saves/${id}`, {
           method: "POST",
@@ -957,9 +976,9 @@ function App() {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        setSavedIDs([...savedIDs, id]);
     } catch (error) {
         console.error("Failed to save user:", error);
+        setSavedIDs((prev) => prev.filter((savedID) => savedID !== id));  //undo if neded
       }  
     }
   }

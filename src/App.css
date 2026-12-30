@@ -62,7 +62,13 @@ body { /*body as defined in html -> change name*/
   white-space: nowrap;
   color: #FFFFFF; 
   text-decoration: none;
+  transition: color 0.2s ease;
 }
+
+.nav-bar a:hover, .nav-bar button:hover {
+  color: #D9C8F0;  
+}
+
 
 .site-footer {
 
@@ -149,38 +155,38 @@ body { /*body as defined in html -> change name*/
 
 
 
-.body{
+.body {
   flex: 1;
   min-width: 0px;
-  margin-top: 20px;
-  margin-left: 50px;
-
- 
-  align-self: flex-start;
+  margin: 20px 2rem 0 2rem;
   display: flex;
   flex-direction: column;
-
   padding: 2rem;
   gap: 1rem;
-
   color: #1E1530;  
   border-radius: 10px;
-
 }
 
-.card-grid{
+.rec-section {
+  width: 100%;
+}
+
+
+.card-grid {
   margin-top: 20px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
 }
 
 
 .card {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1rem;
 }
+
 
 .card, .saved-card {
   padding: 1.00rem;
@@ -217,11 +223,29 @@ body { /*body as defined in html -> change name*/
 
 }
 
-.avatar{
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(78, 42, 132, 0.14);
+  border-color: #4E2A84;
+}
+
+
+.avatar {
   height: 85px;
   width: 85px;
   border-radius: 50%;
+  flex-shrink: 0;
+  object-fit: cover;
 }
+
 
 
 .heart-button {
@@ -367,14 +391,37 @@ body { /*body as defined in html -> change name*/
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  width: 100%;
 }
 
-.saved-card{
+.saved-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  flex: 1;
+  gap: 1rem;
+}
+
+.saved-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.contact-btn {
+  display: inline-block;
+  text-decoration: none;
+  background-color: #4E2A84;
+  color: #FFFFFF;
+  padding: 0.6rem 1.25rem;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 0.85rem;
+}
+
+.contact-btn:hover {
+  opacity: 0.9;
 }
 
 
@@ -737,7 +784,7 @@ body { /*body as defined in html -> change name*/
 
 
 .field-box{
-  background-color: #f8f5f5
+  background-color: white;
 }
 
 .login-btn, .signup-btn {
@@ -834,14 +881,36 @@ body { /*body as defined in html -> change name*/
 
 
 
+input.field-box,
+select.field-box,
+textarea.field-box {
+  background-color: #FFFFFF;
+}
 
+/*saved*/
 
+.saved-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 1rem;
+  animation: fadeIn 1.5s ease both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.saved-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(78, 42, 132, 0.14);
+  border-color: #4E2A84;
+}
 
 
 
 
 
 /* Tablet & Small Laptop (under 1024px) */
+/*
 @media (max-width: 1024px) {
   .nav-bar {
     gap: 2rem;
@@ -883,8 +952,10 @@ body { /*body as defined in html -> change name*/
     grid-column: span 1;
   }
 }
+*/
 
 /* Mobile (under 640px) */
+/*
 @media (max-width: 640px) {
   .site-header {
     height: auto;
@@ -937,3 +1008,4 @@ body { /*body as defined in html -> change name*/
     flex-direction: column;
   }
 }
+*/
