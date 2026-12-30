@@ -423,11 +423,11 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser, setSt
               <InfoField label="Year" value={myUser.graduationYear} span={1} />
               <InfoField label="Age" value={myUser.age} span={1} />
 
-              <InfoField label="Email" value={myUser.email} span={2} />
+              <InfoField label="Email" value={myUser.email} span={4} />
               <InfoField label="Major(s)" value={myUser.major} span={2} />
-              <InfoField label="Interests" value={myUser.interests} span={2} />
+              <InfoField label="Interests" value={myUser.interests} span={4} />
 
-              <InfoField label="School" value={myUser.school} span={4} />
+              <InfoField label="School" value={myUser.school} span={2} />
               <InfoField label="Instagram" value={myUser.instagram} span={2} />
 
               <InfoField label="Clubs/Organizations" value={myUser.clubs} span={4} />
@@ -443,11 +443,11 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser, setSt
               <FormField label="Year*" type="number" value={graduationYear} onChange={setGraduationYear} required span={1} min={2025} max={2030} />
               <FormField label="Age" type="number" value={age} onChange={setAge} span={1} min={16} max={99}/>
 
-              <FormField label="Email*" type="email" value={email} onChange={setEmail} required span={2} />
+              <FormField label="Email*" type="email" value={email} onChange={setEmail} required span={4} />
               <FormField label="Major(s)*" value={major} onChange={setMajor} required span={2} />
-              <FormField label="Interests" value={interests} onChange={setInterests} span={2} />
+              <FormField label="Interests" value={interests} onChange={setInterests} span={4} />
 
-              <div className="info-field span-4">
+              <div className="info-field span-2">
                 <label className="field-label" htmlFor="school-select">School</label>
                 <select
                   id="school-select"

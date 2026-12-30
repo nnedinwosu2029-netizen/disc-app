@@ -910,7 +910,6 @@ textarea.field-box {
 
 
 /* Tablet & Small Laptop (under 1024px) */
-/*
 @media (max-width: 1024px) {
   .nav-bar {
     gap: 2rem;
@@ -952,10 +951,10 @@ textarea.field-box {
     grid-column: span 1;
   }
 }
-*/
+
 
 /* Mobile (under 640px) */
-/*
+
 @media (max-width: 640px) {
   .site-header {
     height: auto;
@@ -1008,4 +1007,14 @@ textarea.field-box {
     flex-direction: column;
   }
 }
-*/
+
+div.field-box {
+  height: auto;
+  min-height: 48px;
+  overflow-wrap: anywhere; /* lets a long email break onto a second line */
+}
+
+.staggered-grid .spotify-status,
+.staggered-grid .spotify-btn {
+  grid-column: 1 / -1; /* full row */
+}
