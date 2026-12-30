@@ -42,6 +42,19 @@ function Landing(){
   );
 }
 
+function CheckEmail(){
+  return (
+    <div className="empty-saved">
+      <h2>CHECK YOUR EMAIL</h2>
+      <p>Click the link we sent you to confirm your account.</p> 
+      <Link to="/login" className="browseBtn">LOG IN</Link>
+    </div>
+  );
+}
+
+
+
+
 function LogIn(){
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -104,6 +117,7 @@ function SignUp(){
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const navigate = useNavigate();
 
 
 
@@ -141,7 +155,7 @@ function SignUp(){
       return;
     } 
     console.log("Sign up successful", data);
-    alert('Check your email to confirm your account.');
+    navigate(data.session ? '/myprofile' : '/checkemail');
   }
 
   return (
@@ -688,9 +702,11 @@ function Footer(){
     <footer className="site-footer">
       <p>FRONT ROW</p>
       <nav className="footer-bar">
+        {/*
         <Link to="/about">ABOUT</Link>
         <Link to="/privacy">PRIVACY</Link>
         <Link to="/help">HELP</Link>
+        */}
       </nav>
     </footer>
   )
@@ -880,7 +896,7 @@ function App() {
 
 
   const { pathname } = useLocation(); // current path, e.g. "/login"
-  const hideNavBar = pathname === "/login" || pathname === "/signup" || pathname === "/";
+  const hideNavBar = pathname === "/login" || pathname === "/signup" || pathname === "/" || pathname === "/checkemail";
 
   // effects
   useEffect(() => {
@@ -1152,6 +1168,8 @@ if (isLoading) {
     {/* Routes */}
     <Routes>
       <Route path="/" element={<Landing />} />
+
+      <Route path="/checkemail" element={<CheckEmail />} />
 
       <Route path="/login" element={<LogIn/>} />
 

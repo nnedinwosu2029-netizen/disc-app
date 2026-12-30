@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from "react-router-dom";
 import { AuthContext } from "./AuthContext";
 
 /*keep logged-out users off certain pages/screens by redirecting them to /login (the data is protected by requireLogin in the API)*/

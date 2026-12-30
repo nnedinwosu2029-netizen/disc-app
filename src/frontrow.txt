@@ -9,10 +9,6 @@ Fix before deploying
 [ ] Remove min-width: 1440px from body and check smaller windows
 
 Assignment 7
-[ ] Make the hw-7 branch in both folders
-[ ] useContext: AuthContext, navbar with Log In / Sign Up or Logout
-[ ] Redirect logged-out users from protected pages
-[ ] Organize the API into config, controllers, middleware, routers
 [ ] Deploy the API on Render (add .env values in Render's settings)
 [ ] Set VITE_API_URL to the Render address, then deploy React on Firebase
 [ ] Supabase: set Site URL and Redirect URLs to the Firebase address
