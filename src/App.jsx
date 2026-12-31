@@ -235,7 +235,7 @@ function MyProfile({myUser, setMyUser, createUser, updateUser, deleteUser, setSt
     const userData = {
       firstName,
       lastName, 
-      email: user?.email,
+      /*email: user?.email, API now takes the email from the token and ignores whatever React sends*/
       major,
       /*stores as integer instead of text (Postgres rejects "" for an integer column)*/
       graduationYear: graduationYear ? Number(graduationYear) : null,
