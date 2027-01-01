@@ -25,6 +25,7 @@ Later (optional)
 [ ] spotify + ticketmaster api
 Photo Uploads via Supabase Storage
 make crete profile quiz sequence
+Allow users to change their email through Supabase Auth, with confirmation of the new address, and keep the users table in sync.
 
 
 

@@ -381,7 +381,7 @@ body { /*body as defined in html -> change name*/
   font-weight: bold;
 }
 
-.browseBtn:hover{
+.browseBtn:hover, .landing-btn:hover{
   opacity: 0.9;
 }
 
